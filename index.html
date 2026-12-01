@@ -161,7 +161,7 @@
     background: #fff;
     border-top: 1.5px solid var(--border);
     display: grid;
-    grid-template-columns: repeat(7, 1fr);
+    grid-template-columns: repeat(5, 1fr);
     z-index: 60;
     box-shadow: 0 -2px 10px rgba(0,0,0,0.08);
   }
@@ -281,6 +281,7 @@
   input[type="date"],
   input[type="number"],
   input[type="month"],
+  input[type="search"],
   select,
   textarea {
     width: 100%;
@@ -822,6 +823,78 @@
     body.print-marksheet .chart-box { break-inside: avoid; }
   }
 
+  /* ===== SIMPLE UI: student rows, action sheets, attendance lines ===== */
+  .student-grid { gap: 8px; }
+  .stu-row {
+    display: flex; align-items: center; gap: 12px;
+    padding: 10px 12px; border: 1.5px solid var(--border); border-radius: 12px;
+    background: #fff; cursor: pointer;
+  }
+  .stu-row:active { background: #f1f5f9; }
+  .stu-row.inactive { opacity: 0.7; background: #f8fafc; }
+  .stu-row .stu-avatar { width: 52px; height: 52px; border-width: 2px; }
+  .stu-row-main { flex: 1; min-width: 0; }
+  .stu-row-name { font-weight: 800; font-size: 15.5px; color: var(--navy); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .stu-row-meta { font-size: 12.5px; color: var(--muted); margin-top: 2px; }
+  .icon-act {
+    width: 44px; height: 44px; border-radius: 50%; flex-shrink: 0;
+    display: inline-flex; align-items: center; justify-content: center;
+    font-size: 20px; text-decoration: none; border: none; cursor: pointer;
+  }
+  .icon-act.wa { background: #dcfce7; color: #128c7e; }
+  .icon-act.call { background: #e0f2fe; color: #0369a1; }
+  .icon-act.sent { background: #e5e7eb; color: #6b7280; }
+
+  .action-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 14px; }
+  .action-btn {
+    display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 5px;
+    min-height: 76px; padding: 8px 4px; border: 1.5px solid var(--border); border-radius: 12px;
+    background: #fff; color: var(--navy); font-size: 12.5px; font-weight: 700; text-align: center;
+    text-decoration: none; cursor: pointer; font-family: inherit;
+  }
+  .action-btn:active { transform: scale(0.97); }
+  .action-btn .ico { font-size: 24px; line-height: 1; }
+  .action-btn.wa { background: #f0fdf4; border-color: #86efac; }
+  .action-btn.danger { color: #b91c1c; border-color: #fecaca; background: #fff5f5; }
+
+  .filters-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  .filters-grid .span-2 { grid-column: 1 / -1; }
+  @media (min-width: 768px) { .filters-grid { grid-template-columns: 2fr 1fr 1fr; } .filters-grid .span-2 { grid-column: auto; } }
+
+  .att-line {
+    display: flex; align-items: center; gap: 8px;
+    padding: 8px 10px; border: 1.5px solid var(--border); border-left-width: 5px;
+    border-radius: 12px; margin-bottom: 8px; background: #fff;
+  }
+  .att-line.st-P { border-left-color: var(--green); }
+  .att-line.st-A { border-left-color: var(--red); background: #fff7f7; }
+  .att-line.st-L { border-left-color: var(--amber); }
+  .att-line .att-thumb { width: 40px; height: 40px; }
+  .att-line-main { flex: 1; min-width: 0; }
+  .att-line-name { font-weight: 800; font-size: 14.5px; color: var(--navy); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .att-line-sub { font-size: 11.5px; color: var(--muted); }
+  .att-seg { display: flex; gap: 4px; flex-shrink: 0; }
+  .att-seg button {
+    width: 46px; height: 44px; border-radius: 10px; border: 1.5px solid var(--border);
+    background: #fff; color: var(--text); font-weight: 900; font-size: 15px; cursor: pointer; font-family: inherit;
+  }
+  .att-seg button.sel-P { background: var(--green); border-color: var(--green); color: #fff; }
+  .att-seg button.sel-A { background: var(--red); border-color: var(--red); color: #fff; }
+  .att-seg button.sel-L { background: var(--amber); border-color: var(--amber); color: #fff; }
+  .att-legend { font-size: 12px; color: var(--muted); margin-bottom: 10px; }
+
+  details.card > summary { list-style: none; cursor: pointer; }
+  details.card > summary::-webkit-details-marker { display: none; }
+  details.card > summary.card-title::after {
+    content: "\25BE"; font-size: 18px; color: var(--muted); margin-left: auto; transition: transform 0.15s;
+  }
+  details.card:not([open]) > summary.card-title { border-bottom: none; margin-bottom: 0; padding-bottom: 0; }
+  details.card:not([open]) > summary.card-title::after { transform: rotate(-90deg); }
+
+  .backup-banner { padding: 8px 10px; font-size: 12.5px; }
+  .stat-box.tap { cursor: pointer; }
+  .stat-box.tap:active { transform: scale(0.98); }
+
   /* ===== MOBILE FRIENDLY (phones) ===== */
   body { padding-bottom: calc(78px + env(safe-area-inset-bottom)); }
   .mobile-nav { padding-bottom: env(safe-area-inset-bottom); }
@@ -834,7 +907,7 @@
 
   @media (max-width: 767px) {
     /* iOS zooms into inputs smaller than 16px — prevent that */
-    input[type="text"], input[type="tel"], input[type="date"], input[type="number"], input[type="month"],
+    input[type="text"], input[type="tel"], input[type="date"], input[type="number"], input[type="month"], input[type="search"],
     select, textarea { font-size: 16px; padding: 11px 12px; }
 
     .container { padding: 10px; }
@@ -861,10 +934,14 @@
     .att-btns .btn-wa { grid-column: 1 / -1; }
     .att-pill { padding: 11px 6px; font-size: 13.5px; min-height: 44px; }
 
-    .m-tab { padding: 8px 1px 9px; font-size: 10px; min-height: 54px; }
-    .m-tab .m-ico { font-size: 19px; }
+    .m-tab { padding: 8px 1px 9px; font-size: 11.5px; min-height: 58px; }
+    .m-tab .m-ico { font-size: 21px; }
 
     .stat-val { font-size: 19px; }
+    .m-hide { display: none !important; }
+    .att-line .att-thumb { display: none; }
+    .stats-grid { gap: 8px; margin-bottom: 10px; }
+    .stat-box { padding: 9px 10px; }
 
     /* modals become bottom sheets */
     .modal-backdrop { padding: 0; align-items: flex-end; }
@@ -920,34 +997,35 @@
 <!-- ==================== MAIN APP AREA ==================== -->
 <main class="container">
 
-  <div id="backup-banner" class="backup-banner no-print">
-    <span id="backup-banner-text"></span>
-    <div class="btn-row">
-      <button type="button" class="btn btn-primary btn-sm" onclick="exportBackupJson()">Download Backup</button>
-      <button type="button" class="btn btn-wa btn-sm" id="backup-share-btn" onclick="shareBackupFile()" style="display:none;">Share to Drive / WhatsApp</button>
-    </div>
-  </div>
 
   <!-- ===================================================
        TAB 1: STUDENT INFORMATION DIRECTORY
   =================================================== -->
   <section id="sec-students" class="section active">
+    <div id="backup-banner" class="backup-banner no-print">
+      <span id="backup-banner-text"></span>
+      <div class="btn-row">
+        <button type="button" class="btn btn-primary btn-sm" onclick="backupNow()">Backup Now</button>
+        <button type="button" class="btn btn-light btn-sm" onclick="snoozeBackupBanner()">Later</button>
+      </div>
+    </div>
+
     <div class="stats-grid" id="dashboard-stats"></div>
 
     <div id="home-bday-banner" class="bday-alert" style="display:none;"></div>
 
     <div class="card">
       <div class="card-title">
-        <span>Student Information Directory</span>
-        <button class="btn btn-primary btn-sm" type="button" onclick="openNewStudentForm()">+ Add New Student</button>
+        <span>Students</span>
+        <button class="btn btn-primary btn-sm" type="button" onclick="openNewStudentForm()">+ Add Student</button>
       </div>
-      <div class="form-grid cols-3" style="margin-bottom:12px;">
-        <div class="field">
-          <label for="stu-search">Search Student / Parent / Phone</label>
-          <input type="text" id="stu-search" placeholder="Type name, father name or mobile..." oninput="renderStudentsList()">
+      <div class="filters-grid" style="margin-bottom:12px;">
+        <div class="field span-2">
+          <label for="stu-search">Search</label>
+          <input type="search" id="stu-search" placeholder="Name, parent or mobile number" oninput="renderStudentsList()">
         </div>
         <div class="field">
-          <label for="stu-class-filter">Filter by Grade</label>
+          <label for="stu-class-filter">Grade</label>
           <select id="stu-class-filter" onchange="renderStudentsList()">
             <option value="ALL">All Grades</option>
           </select>
@@ -965,12 +1043,12 @@
       <div id="students-list" class="student-grid"></div>
     </div>
 
-    <div class="card no-print">
+    <div class="card no-print" id="pr-card">
       <div class="card-title">
         <span>Monthly Parent Reports</span>
         <button type="button" class="btn btn-wa btn-sm" id="pr-next-btn" onclick="sendNextParentReport()">Send Next Report</button>
       </div>
-      <div style="font-size:12px;color:var(--muted);margin-bottom:10px;">
+      <div class="m-hide" style="font-size:12px;color:var(--muted);margin-bottom:10px;">
         One report per student: attendance, homework, test marks and fees for the month. Tap <strong>Report</strong> to see the report card image (share it to WhatsApp), or <strong>Send Next Report</strong> to send the text report to each parent one by one.
       </div>
       <div class="form-grid cols-2" style="margin-bottom:10px;">
@@ -1116,39 +1194,36 @@
   <section id="sec-attendance" class="section">
     <div class="card">
       <div class="card-title">
-        <span>Daily Student Attendance</span>
+        <span>Attendance</span>
         <span class="badge badge-aqua" id="att-summary-badge">Today</span>
       </div>
 
-      <div class="form-grid cols-3" style="margin-bottom:12px;">
+      <div class="filters-grid" style="margin-bottom:10px;">
         <div class="field">
-          <label for="att-date">Select Date</label>
+          <label for="att-date">Date</label>
           <input type="date" id="att-date" onchange="renderAttendanceList()">
         </div>
         <div class="field">
-          <label for="att-class-filter">Filter Grade</label>
+          <label for="att-class-filter">Grade</label>
           <select id="att-class-filter" onchange="renderAttendanceList()">
             <option value="ALL">All Grades</option>
           </select>
         </div>
-        <div class="field" style="justify-content:flex-end;">
-          <label>&nbsp;</label>
-          <button type="button" class="btn btn-green" onclick="markAllPresent()">Mark All Present</button>
-        </div>
       </div>
-
-      <div style="font-size:12px;color:var(--muted);background:#f8fafc;border:1px solid #e2e8f0;border-radius:8px;padding:8px 10px;margin-bottom:12px;">
-        <strong>WhatsApp Attendance Alert:</strong> Mark <strong>Present / Absent / Late</strong> and tap <strong>WhatsApp</strong> beside any student to send the alert directly to that student's WhatsApp number from <strong>Nakshatra Academy (9986445966)</strong>.
+      <div class="btn-row" style="margin-bottom:10px;">
+        <button type="button" class="btn btn-green" onclick="markAllPresent()">&#10003; Mark All Present</button>
+        <button type="button" class="btn btn-wa" id="att-absent-btn" onclick="sendNextAbsentAlert()">Send Absent Alerts</button>
       </div>
+      <div class="att-legend">Tap <strong>P</strong> = Present, <strong>A</strong> = Absent, <strong>L</strong> = Late. Tap &#128172; to send that parent the update on WhatsApp.</div>
 
       <div id="attendance-list"></div>
     </div>
 
-    <div class="card">
-      <div class="card-title">
+    <details class="card m-collapse" open>
+      <summary class="card-title">
         <span>Monthly Attendance Report</span>
         <span class="badge badge-red" id="att-low-badge"></span>
-      </div>
+      </summary>
       <div class="form-grid cols-3" style="margin-bottom:10px;">
         <div class="field">
           <label for="att-report-month">Month</label>
@@ -1166,7 +1241,7 @@
         </div>
       </div>
       <div id="att-monthly-list"></div>
-    </div>
+    </details>
   </section>
 
   <!-- ===================================================
@@ -1175,7 +1250,7 @@
   <section id="sec-cwhw" class="section">
     <div class="card">
       <div class="card-title">
-        <span>Everyday Class Work &amp; Homework (Per Student)</span>
+        <span>Class Work &amp; Homework</span>
       </div>
 
       <form id="cwhw-form" onsubmit="saveCwHwEntry(event)">
@@ -1229,7 +1304,7 @@
 
     <div class="card">
       <div class="card-title">
-        <span>Saved Class Work &amp; Homework Log</span>
+        <span>Saved CW / HW</span>
         <div class="btn-row">
           <select id="cwhw-view-mode" style="width:auto;padding:6px 10px;font-size:12px;" onchange="renderCwHwLog()">
             <option value="date">Show Selected Date (All Students)</option>
@@ -1254,7 +1329,7 @@
   <section id="sec-marks" class="section">
     <div class="card no-print" id="marks-entry-card">
       <div class="card-title">
-        <span>Add Individual Student Test Marks</span>
+        <span>Add Test Marks</span>
       </div>
 
       <form id="marks-form" onsubmit="saveTestMark(event)">
@@ -1315,7 +1390,7 @@
 
     <div class="card">
       <div class="card-title">
-        <span>Birthday Wish Card Creator — Nakshatra Academy</span>
+        <span>Birthday Wish Card</span>
       </div>
 
       <div class="bday-layout">
@@ -1399,7 +1474,7 @@
         <span id="fees-pending-title">Pending Fees</span>
         <button type="button" class="btn btn-wa btn-sm" id="fees-remind-next-btn" onclick="sendNextFeeReminder()">Send Next Reminder</button>
       </div>
-      <div style="font-size:12px;color:var(--muted);margin-bottom:10px;">
+      <div class="m-hide" style="font-size:12px;color:var(--muted);margin-bottom:10px;">
         Every unpaid month from each student's admission up to the month chosen in <strong>Check Paid / Pending Month</strong> below (months marked &ldquo;no fee&rdquo; in Settings are skipped). Tap <strong>Remind</strong> to open WhatsApp with the reminder already typed to that parent's number &mdash; just press Send. Use <strong>Send Next Reminder</strong> to go through everyone one by one.
       </div>
       <div id="fees-pending-list"></div>
@@ -1408,7 +1483,7 @@
     <!-- Enter Monthly Fee Payment -->
     <div class="card no-print" id="fees-entry-card">
       <div class="card-title">
-        <span>Enter Monthly Fee Payment &amp; Send WhatsApp Confirmation</span>
+        <span>Record Fee Payment</span>
         <button type="button" class="btn btn-light btn-sm" onclick="resetFeeForm()">Clear Form</button>
       </div>
 
@@ -1464,22 +1539,22 @@
         </div>
 
         <div class="btn-row" style="margin-top:12px;">
-          <button type="button" class="btn btn-wa" onclick="submitFeeWithWhatsApp()">Save Fee &amp; Send WhatsApp ("Fees Paid")</button>
-          <button type="button" class="btn btn-amber" onclick="submitFeeWithReceipt()">Save Fee &amp; Make Receipt Image</button>
-          <button type="submit" class="btn btn-primary">Save Fee Only</button>
+          <button type="button" class="btn btn-wa" onclick="submitFeeWithWhatsApp()">Save &amp; WhatsApp Parent</button>
+          <button type="button" class="btn btn-amber" onclick="submitFeeWithReceipt()">Save &amp; Make Receipt</button>
+          <button type="submit" class="btn btn-primary">Save Only</button>
         </div>
       </form>
     </div>
 
     <!-- Grade-Wise Student Excel Sheet Register -->
-    <div class="card" id="fees-register-card">
-      <div class="card-title">
-        <span>Grade-Wise Student &amp; Monthly Fees Sheet</span>
-        <div class="btn-row no-print">
-          <button type="button" class="btn btn-green btn-sm" onclick="exportGradeWiseExcel()">Download Grade-Wise Excel (.xls)</button>
-          <button type="button" class="btn btn-outline btn-sm" onclick="exportGradeWiseCsv()">Download CSV</button>
-          <button type="button" class="btn btn-primary btn-sm" onclick="printSection('print-fees')">Print / PDF</button>
-        </div>
+    <details class="card m-collapse" id="fees-register-card" open>
+      <summary class="card-title">
+        <span>Fees Register (Grade-wise)</span>
+      </summary>
+      <div class="btn-row no-print" style="margin-bottom:10px;">
+        <button type="button" class="btn btn-green btn-sm" onclick="exportGradeWiseExcel()">Download Grade-Wise Excel (.xls)</button>
+        <button type="button" class="btn btn-outline btn-sm" onclick="exportGradeWiseCsv()">Download CSV</button>
+        <button type="button" class="btn btn-primary btn-sm" onclick="printSection('print-fees')">Print / PDF</button>
       </div>
 
       <div id="fees-toolbar-controls" class="form-grid cols-3 no-print" style="margin-bottom:10px;">
@@ -1512,49 +1587,65 @@
         </div>
       </div>
 
-      <div class="no-print" style="font-size:12px;color:var(--muted);background:#f8fafc;border:1px solid #e2e8f0;border-radius:8px;padding:8px 10px;margin-bottom:10px;">
+      <div class="no-print m-hide" style="font-size:12px;color:var(--muted);background:#f8fafc;border:1px solid #e2e8f0;border-radius:8px;padding:8px 10px;margin-bottom:10px;">
         <strong>Auto-Synced After Admission:</strong> Every student admitted in Tab 2 automatically appears in their Grade table below. Tap any month cell to enter or edit a fee payment with date, or tap <strong>Download Grade-Wise Excel (.xls)</strong> to get a multi-sheet Excel workbook with a separate tab for every Grade.
       </div>
 
       <div class="swipe-hint no-print">&#8596; Swipe the table left/right to see all months.</div>
       <div id="fees-gradewise-container"></div>
-    </div>
+    </details>
 
     <!-- Income Summary -->
-    <div class="card no-print" id="fees-income-card">
-      <div class="card-title">
+    <details class="card no-print m-collapse" id="fees-income-card" open>
+      <summary class="card-title">
         <span id="income-title">Income Summary</span>
-      </div>
+      </summary>
       <div id="income-summary"></div>
-    </div>
+    </details>
 
     <!-- Payment Log with WhatsApp Receipt Buttons -->
-    <div class="card no-print" id="fees-history-card">
-      <div class="card-title">
-        <span>Fee Payment Receipts Log</span>
-      </div>
+    <details class="card no-print m-collapse" id="fees-history-card" open>
+      <summary class="card-title">
+        <span>Payment History</span>
+      </summary>
       <div id="fees-history-container" class="table-wrap"></div>
-    </div>
+    </details>
   </section>
 
 </main>
 
 <!-- ==================== MOBILE BOTTOM NAV ==================== -->
 <nav class="mobile-nav no-print" aria-label="Mobile Navigation">
-  <button class="m-tab active" data-tab="students" onclick="switchTab('students')"><span class="m-ico">&#128101;</span><span>Students</span></button>
-  <button class="m-tab" data-tab="admission" onclick="switchTab('admission')"><span class="m-ico">&#128221;</span><span>Admission</span></button>
-  <button class="m-tab" data-tab="attendance" onclick="switchTab('attendance')"><span class="m-ico">&#9989;</span><span>Attend</span></button>
-  <button class="m-tab" data-tab="cwhw" onclick="switchTab('cwhw')"><span class="m-ico">&#128214;</span><span>CW/HW</span></button>
-  <button class="m-tab" data-tab="marks" onclick="switchTab('marks')"><span class="m-ico">&#127942;</span><span>Marks</span></button>
-  <button class="m-tab" data-tab="birthday" onclick="switchTab('birthday')"><span class="m-ico">&#127874;</span><span>Birthday</span></button>
+  <button class="m-tab active" data-tab="students" onclick="switchTab('students')"><span class="m-ico">&#127968;</span><span>Home</span></button>
+  <button class="m-tab" data-tab="attendance" onclick="switchTab('attendance')"><span class="m-ico">&#9989;</span><span>Attendance</span></button>
+  <button class="m-tab" data-tab="cwhw" onclick="switchTab('cwhw')"><span class="m-ico">&#128214;</span><span>Homework</span></button>
   <button class="m-tab" data-tab="fees" onclick="switchTab('fees')"><span class="m-ico">&#128176;</span><span>Fees</span></button>
+  <button class="m-tab" data-tab="more" onclick="openMoreMenu()"><span class="m-ico">&#9776;</span><span>More</span></button>
 </nav>
+
+<!-- ==================== MORE MENU (phones) ==================== -->
+<div id="more-modal" class="modal-backdrop no-print" onclick="if(event.target===this) closeMoreMenu()">
+  <div class="modal-box">
+    <div style="display:flex;justify-content:space-between;align-items:center;border-bottom:1.5px solid #e2e8f0;padding-bottom:8px;margin-bottom:12px;">
+      <strong style="font-size:16px;color:var(--navy);">More</strong>
+      <button class="btn btn-light btn-sm" type="button" onclick="closeMoreMenu()">Close &times;</button>
+    </div>
+    <div class="action-grid">
+      <button type="button" class="action-btn" onclick="moreGo('add')"><span class="ico">&#10133;</span>Add Student</button>
+      <button type="button" class="action-btn" onclick="moreGo('admission')"><span class="ico">&#128221;</span>Admission Form</button>
+      <button type="button" class="action-btn" onclick="moreGo('marks')"><span class="ico">&#127942;</span>Test Marks</button>
+      <button type="button" class="action-btn" onclick="moreGo('birthday')"><span class="ico">&#127874;</span>Birthday Card</button>
+      <button type="button" class="action-btn" onclick="moreGo('reports')"><span class="ico">&#128202;</span>Parent Reports</button>
+      <button type="button" class="action-btn" onclick="moreGo('settings')"><span class="ico">&#9881;</span>Settings &amp; Backup</button>
+    </div>
+  </div>
+</div>
 
 <!-- ==================== STUDENT PROFILE MODAL ==================== -->
 <div id="profile-modal" class="modal-backdrop no-print" onclick="if(event.target===this) closeProfileModal()">
   <div class="modal-box">
     <div style="display:flex;justify-content:space-between;align-items:center;border-bottom:1.5px solid #e2e8f0;padding-bottom:8px;margin-bottom:12px;">
-      <strong style="font-size:16px;color:var(--navy);">Student Complete Profile</strong>
+      <strong style="font-size:16px;color:var(--navy);">Student</strong>
       <button class="btn btn-light btn-sm" type="button" onclick="closeProfileModal()">Close &times;</button>
     </div>
     <div id="profile-modal-body"></div>
@@ -2053,6 +2144,9 @@
     document.querySelectorAll(".d-tab, .m-tab").forEach(btn => {
       btn.classList.toggle("active", btn.dataset.tab === tabName);
     });
+    if (!document.querySelector(`.m-tab[data-tab="${tabName}"]`)) {
+      document.querySelector('.m-tab[data-tab="more"]').classList.add("active");
+    }
 
     window.scrollTo({ top: 0, behavior: "smooth" });
 
@@ -2193,15 +2287,29 @@
     if (!banner) return;
     const last = db.meta && db.meta.lastBackup;
     const days = last ? Math.floor((Date.now() - last) / 86400000) : null;
-    const show = db.students.length > 0 && (days === null || days >= 7);
+    const snoozed = db.meta && db.meta.backupSnoozeUntil && db.meta.backupSnoozeUntil > Date.now();
+    const show = db.students.length > 0 && (days === null || days >= 7) && !snoozed;
     banner.classList.toggle("show", show);
     banner.classList.toggle("danger", days === null || days >= 14);
     document.getElementById("backup-banner-text").innerHTML = days === null
-      ? "&#9888; <strong>No backup yet.</strong> If this phone's browser data is cleared, all student records are lost."
-      : `&#9888; <strong>Last backup ${days} days ago.</strong> Take a fresh backup to keep your records safe.`;
-    document.getElementById("backup-share-btn").style.display = CAN_SHARE_FILES ? "" : "none";
+      ? "&#9888; <strong>No backup yet</strong> &mdash; keep your records safe."
+      : `&#9888; <strong>Last backup ${days} days ago.</strong>`;
     document.getElementById("settings-share-btn").style.display = CAN_SHARE_FILES ? "" : "none";
   }
+
+  // Phones: share sheet (Drive / WhatsApp). Computers: download.
+  window.backupNow = function() {
+    if (CAN_SHARE_FILES) shareBackupFile();
+    else exportBackupJson();
+  };
+
+  window.snoozeBackupBanner = function() {
+    if (!db.meta) db.meta = {};
+    db.meta.backupSnoozeUntil = Date.now() + 3 * 86400000;
+    saveDB();
+    updateBackupBanner();
+    showToast("OK — reminder hidden for 3 days.");
+  };
 
   function renderStorageStatus() {
     const el = document.getElementById("storage-status");
@@ -2281,9 +2389,9 @@
 
     document.getElementById("dashboard-stats").innerHTML = `
       <div class="stat-box"><div class="stat-label">Active Students</div><div class="stat-val">${act.length}</div></div>
-      <div class="stat-box green"><div class="stat-label">Present Today</div><div class="stat-val">${pCount} / ${act.length}</div></div>
-      <div class="stat-box aqua"><div class="stat-label">Today's CW/HW</div><div class="stat-val">${todayCwCount}</div></div>
-      <div class="stat-box amber"><div class="stat-label">Birthdays (7 days)</div><div class="stat-val">${upcoming.length}</div></div>
+      <div class="stat-box green tap" onclick="switchTab('attendance')"><div class="stat-label">Present Today &rsaquo;</div><div class="stat-val">${pCount} / ${act.length}</div></div>
+      <div class="stat-box aqua tap" onclick="switchTab('cwhw')"><div class="stat-label">Today's CW/HW &rsaquo;</div><div class="stat-val">${todayCwCount}</div></div>
+      <div class="stat-box amber tap" onclick="switchTab('birthday')"><div class="stat-label">Birthdays (7 days) &rsaquo;</div><div class="stat-val">${upcoming.length}</div></div>
     `;
 
     const banner = document.getElementById("home-bday-banner");
@@ -2323,41 +2431,18 @@
 
     box.innerHTML = list.map(s => {
       const att = getStudentAttendanceStats(s.id);
-      const testCount = db.marks.filter(m => m.studentId === s.id).length;
+      const st = stuStatus(s);
+      const statusBadge = st === "left" ? ` <span class="badge badge-gray">Left</span>` : st === "inactive" ? ` <span class="badge badge-amber">Inactive</span>` : "";
+      const tel = normalizePhone(s.phone);
       return `
-        <div class="stu-card ${isActive(s) ? "" : "inactive"}">
-          <div class="stu-top">
-            <img class="stu-avatar" src="${s.photo || DEFAULT_AVATAR}" alt="${esc(s.name)}">
-            <div style="flex:1;min-width:0;">
-              <h3 class="stu-name">${esc(s.name)}</h3>
-              <div class="stu-meta">
-                <span class="badge badge-aqua">${esc(s.className)}</span>
-                <span class="badge">${esc(s.rollNo || "N/A")}</span>
-                <span class="badge badge-green">Att: ${att.total ? att.pct + "%" : "New"}</span>
-                ${stuStatus(s) === "left" ? `<span class="badge badge-gray">Left${s.leftDate ? " " + formatShortDate(s.leftDate) : ""}</span>` : stuStatus(s) === "inactive" ? `<span class="badge badge-amber">Inactive</span>` : ""}
-              </div>
-              <div class="stu-meta" style="margin-top:4px;">
-                <strong>DOB:</strong> ${formatDateDisplay(s.dob)} &bull; <strong>WA:</strong> ${esc(s.phone)}
-              </div>
-            </div>
+        <div class="stu-row ${isActive(s) ? "" : "inactive"}" onclick="viewStudentProfile('${s.id}')">
+          <img class="stu-avatar" src="${s.photo || DEFAULT_AVATAR}" alt="">
+          <div class="stu-row-main">
+            <div class="stu-row-name">${esc(s.name)}${statusBadge}</div>
+            <div class="stu-row-meta">${esc(s.className || "—")} &bull; ${esc(s.rollNo || "—")} &bull; Att ${att.total ? att.pct + "%" : "—"}</div>
           </div>
-
-          <div class="stu-details">
-            <div><strong>Father:</strong> ${esc(s.fatherName)} (${esc(s.fatherOcc)})</div>
-            <div><strong>Mother:</strong> ${esc(s.motherName)} (${esc(s.motherOcc)})</div>
-            <div><strong>Residence:</strong> ${esc(s.address)}</div>
-          </div>
-
-          <div class="btn-row">
-            <button class="btn btn-primary btn-sm" onclick="viewStudentProfile('${s.id}')">Full Info</button>
-            <button class="btn btn-wa btn-sm" onclick="openParentReport('${s.id}')">Parent Report</button>
-            <button class="btn btn-outline btn-sm" onclick="editStudent('${s.id}')">Edit / Form</button>
-            <button class="btn btn-light btn-sm" onclick="jumpToCwHw('${s.id}')">CW/HW</button>
-            <button class="btn btn-light btn-sm" onclick="jumpToMarks('${s.id}')">Marks (${testCount})</button>
-            <button class="btn btn-green btn-sm" onclick="jumpToFees('${s.id}')">Fees</button>
-            <button class="btn btn-amber btn-sm" onclick="jumpToBirthday('${s.id}')">B'day</button>
-            <button class="btn btn-red btn-sm" onclick="deleteStudent('${s.id}')">Delete</button>
-          </div>
+          ${tel.length >= 11 ? `<a class="icon-act call" href="tel:+${tel}" onclick="event.stopPropagation()" aria-label="Call ${esc(s.name)}">&#128222;</a>` : ""}
+          <button type="button" class="icon-act wa" onclick="event.stopPropagation();openWhatsApp('${esc(s.phone)}','')" aria-label="WhatsApp ${esc(s.name)}">&#128172;</button>
         </div>
       `;
     }).join("");
@@ -2417,39 +2502,49 @@
     const att = getStudentAttendanceStats(id);
     const stuMarks = db.marks.filter(m => m.studentId === id);
     const recentCw = db.cwhw.filter(c => c.studentId === id).slice(-3).reverse();
+    const tel = normalizePhone(s.phone);
+    const go = js => `closeProfileModal();${js}`;
 
     document.getElementById("profile-modal-body").innerHTML = `
-      <div style="display:flex;gap:14px;align-items:center;margin-bottom:12px;">
-        <img src="${s.photo || DEFAULT_AVATAR}" style="width:82px;height:82px;border-radius:12px;object-fit:cover;border:2px solid var(--navy);">
-        <div>
-          <h3 style="margin:0;color:var(--navy);font-size:18px;">${esc(s.name)}</h3>
-          <div style="font-size:13px;color:var(--muted);margin-top:2px;">${esc(s.className)} &bull; Roll: ${esc(s.rollNo)}</div>
-          <div style="font-size:13px;margin-top:3px;"><strong>WhatsApp:</strong> ${esc(s.phone)}</div>
+      <div style="display:flex;gap:14px;align-items:center;margin-bottom:14px;">
+        <img src="${s.photo || DEFAULT_AVATAR}" style="width:72px;height:72px;border-radius:50%;object-fit:cover;border:2px solid var(--navy);">
+        <div style="min-width:0;">
+          <h3 style="margin:0;color:var(--navy);font-size:18px;">${esc(s.name)}${statusSuffix(s) ? ` <span class="badge badge-gray">${statusSuffix(s).trim()}</span>` : ""}</h3>
+          <div style="font-size:13px;color:var(--muted);margin-top:2px;">${esc(s.className)} &bull; Roll ${esc(s.rollNo)} &bull; Att ${att.total ? att.pct + "%" : "—"}</div>
+          <div style="font-size:13px;margin-top:2px;">&#128241; ${esc(s.phone || "No number")}</div>
         </div>
       </div>
-      <table style="margin-bottom:12px;">
-        <tr><th>Date of Birth</th><td>${formatDateDisplay(s.dob)}</td></tr>
-        <tr><th>Admission Date</th><td>${formatDateDisplay(s.admissionDate)}</td></tr>
-        <tr><th>Father's Name</th><td>${esc(s.fatherName)}</td></tr>
-        <tr><th>Father's Occupation</th><td>${esc(s.fatherOcc)}</td></tr>
-        <tr><th>Mother's Name</th><td>${esc(s.motherName)}</td></tr>
-        <tr><th>Mother's Occupation</th><td>${esc(s.motherOcc)}</td></tr>
-        <tr><th>Residence Address</th><td>${esc(s.address)}</td></tr>
-        <tr><th>Attendance Summary</th><td>Present: ${att.present} | Late: ${att.late} | Absent: ${att.absent} (${att.pct}%)</td></tr>
-        <tr><th>Monthly Tuition Fee</th><td>${s.monthlyFee ? "&#8377;" + esc(s.monthlyFee) : "Not set"}</td></tr>
-        <tr><th>Fee Months Paid</th><td>${(db.fees || []).filter(f => f.studentId === id).length} payment(s)</td></tr>
-        <tr><th>Tests Recorded</th><td>${stuMarks.length} test(s)</td></tr>
-      </table>
-      ${recentCw.length ? `<div style="margin-bottom:12px;"><strong style="font-size:12.5px;color:var(--navy);">Recent CW / HW:</strong>` +
-        recentCw.map(c => `<div style="font-size:12px;background:#f8fafc;border:1px solid #e2e8f0;border-radius:6px;padding:6px 8px;margin-top:4px;"><strong>${formatDateDisplay(c.date)} (${esc(c.subject)}):</strong> CW: ${esc(c.cw)} | HW: ${esc(c.hw)}</div>`).join("") +
-        `</div>` : ""}
-      <div class="btn-row">
-        <button class="btn btn-primary btn-sm" onclick="closeProfileModal();editStudent('${s.id}')">Open Admission Form</button>
-        <button class="btn btn-outline btn-sm" onclick="closeProfileModal();jumpToMarks('${s.id}')">View Marksheet</button>
-        <button class="btn btn-green btn-sm" onclick="closeProfileModal();jumpToFees('${s.id}')">Fees Register</button>
-        <button class="btn btn-wa btn-sm" onclick="sendProfileSummaryWA('${s.id}')">Send Info on WhatsApp</button>
-        <button class="btn btn-amber btn-sm" onclick="closeProfileModal();openParentReport('${s.id}')">Parent Report</button>
+
+      <div class="action-grid">
+        <button type="button" class="action-btn wa" onclick="openWhatsApp('${esc(s.phone)}','')"><span class="ico">&#128172;</span>WhatsApp</button>
+        ${tel.length >= 11 ? `<a class="action-btn" href="tel:+${tel}"><span class="ico">&#128222;</span>Call</a>` : `<button type="button" class="action-btn" disabled><span class="ico">&#128222;</span>No number</button>`}
+        <button type="button" class="action-btn" onclick="${go(`openParentReport('${s.id}')`)}"><span class="ico">&#128202;</span>Parent Report</button>
+        <button type="button" class="action-btn" onclick="${go(`jumpToFees('${s.id}')`)}"><span class="ico">&#128176;</span>Fees</button>
+        <button type="button" class="action-btn" onclick="${go(`jumpToCwHw('${s.id}')`)}"><span class="ico">&#128214;</span>Homework</button>
+        <button type="button" class="action-btn" onclick="${go(`jumpToMarks('${s.id}')`)}"><span class="ico">&#127942;</span>Marks (${stuMarks.length})</button>
+        <button type="button" class="action-btn" onclick="${go(`jumpToBirthday('${s.id}')`)}"><span class="ico">&#127874;</span>Birthday Card</button>
+        <button type="button" class="action-btn" onclick="${go(`editStudent('${s.id}')`)}"><span class="ico">&#9999;&#65039;</span>Edit Details</button>
+        <button type="button" class="action-btn danger" onclick="${go(`deleteStudent('${s.id}')`)}"><span class="ico">&#128465;</span>Delete</button>
       </div>
+
+      <details>
+        <summary style="cursor:pointer;font-weight:800;color:var(--navy);font-size:13.5px;margin-bottom:8px;">Full details</summary>
+        <table style="margin-bottom:12px;">
+          <tr><th>Date of Birth</th><td>${formatDateDisplay(s.dob)}</td></tr>
+          <tr><th>Admission Date</th><td>${formatDateDisplay(s.admissionDate)}</td></tr>
+          <tr><th>Father</th><td>${esc(s.fatherName)} (${esc(s.fatherOcc)})</td></tr>
+          <tr><th>Mother</th><td>${esc(s.motherName)} (${esc(s.motherOcc)})</td></tr>
+          <tr><th>Address</th><td>${esc(s.address)}</td></tr>
+          <tr><th>Attendance</th><td>Present ${att.present} | Late ${att.late} | Absent ${att.absent} (${att.pct}%)</td></tr>
+          <tr><th>Monthly Fee</th><td>${s.monthlyFee ? "&#8377;" + esc(s.monthlyFee) : "Not set"}</td></tr>
+          <tr><th>Fee Payments</th><td>${(db.fees || []).filter(f => f.studentId === id).length}</td></tr>
+          <tr><th>Tests</th><td>${stuMarks.length}</td></tr>
+        </table>
+        ${recentCw.length ? `<div style="margin-bottom:12px;"><strong style="font-size:12.5px;color:var(--navy);">Recent CW / HW:</strong>` +
+          recentCw.map(c => `<div style="font-size:12px;background:#f8fafc;border:1px solid #e2e8f0;border-radius:6px;padding:6px 8px;margin-top:4px;"><strong>${formatDateDisplay(c.date)} (${esc(c.subject)}):</strong> CW: ${esc(c.cw)} | HW: ${esc(c.hw)}</div>`).join("") +
+          `</div>` : ""}
+        <button class="btn btn-outline btn-sm" onclick="sendProfileSummaryWA('${s.id}')">Send these details on WhatsApp</button>
+      </details>
     `;
     document.getElementById("profile-modal").classList.add("open");
   };
@@ -2636,6 +2731,7 @@
   window.printSection = function(modeClass) {
     document.body.classList.remove("print-admission", "print-marksheet", "print-fees");
     document.body.classList.add(modeClass);
+    document.querySelectorAll("details.m-collapse").forEach(d => { d.open = true; });
     setTimeout(() => {
       window.print();
       setTimeout(() => document.body.classList.remove(modeClass), 500);
@@ -2680,26 +2776,52 @@
     container.innerHTML = list.map(s => {
       const status = dayMap[s.id] || "";
       const overall = getStudentAttendanceStats(s.id);
+      const sent = absentSent.has(`${s.id}|${date}`);
       return `
-        <div class="att-row">
-          <div class="att-left">
-            <img class="att-thumb" src="${s.photo || DEFAULT_AVATAR}" alt="${esc(s.name)}">
-            <div>
-              <div style="font-weight:800;font-size:14px;color:var(--navy);">${esc(s.name)}</div>
-              <div style="font-size:11.5px;color:var(--muted);">
-                ${esc(s.className)} &bull; WA: ${esc(s.phone)} &bull; Overall: ${overall.total ? overall.pct + "%" : "—"}
-              </div>
-            </div>
+        <div class="att-line ${status ? "st-" + status : ""}">
+          <img class="att-thumb" src="${s.photo || DEFAULT_AVATAR}" alt="">
+          <div class="att-line-main">
+            <div class="att-line-name">${esc(s.name)}</div>
+            <div class="att-line-sub">${esc(s.className)} &bull; ${overall.total ? overall.pct + "%" : "new"}</div>
           </div>
-          <div class="att-btns">
-            <button type="button" class="att-pill ${status==='P'?'sel-P':''}" onclick="markAttendance('${s.id}','P')">Present</button>
-            <button type="button" class="att-pill ${status==='A'?'sel-A':''}" onclick="markAttendance('${s.id}','A')">Absent</button>
-            <button type="button" class="att-pill ${status==='L'?'sel-L':''}" onclick="markAttendance('${s.id}','L')">Late</button>
-            <button type="button" class="btn btn-wa btn-sm" onclick="sendAttendanceWhatsApp('${s.id}')">WhatsApp</button>
+          <div class="att-seg">
+            <button type="button" class="${status === "P" ? "sel-P" : ""}" title="Present" aria-label="Present" onclick="markAttendance('${s.id}','P')">P</button>
+            <button type="button" class="${status === "A" ? "sel-A" : ""}" title="Absent" aria-label="Absent" onclick="markAttendance('${s.id}','A')">A</button>
+            <button type="button" class="${status === "L" ? "sel-L" : ""}" title="Late" aria-label="Late" onclick="markAttendance('${s.id}','L')">L</button>
           </div>
+          <button type="button" class="icon-act ${sent ? "sent" : "wa"}" title="Send on WhatsApp" aria-label="Send on WhatsApp" onclick="sendAttendanceWhatsApp('${s.id}')">${sent ? "&#10003;" : "&#128172;"}</button>
         </div>
       `;
     }).join("");
+    updateAbsentButton(list, date, dayMap);
+  };
+
+  /* ---------- Absent alerts, one parent at a time ---------- */
+  const absentSent = new Set();   // "studentId|date"
+
+  function updateAbsentButton(list, date, dayMap) {
+    const absent = list.filter(s => dayMap[s.id] === "A");
+    const sentN = absent.filter(s => absentSent.has(`${s.id}|${date}`)).length;
+    const btn = document.getElementById("att-absent-btn");
+    btn.disabled = absent.length === 0 || sentN >= absent.length;
+    btn.textContent = absent.length === 0
+      ? "No absentees"
+      : sentN >= absent.length
+        ? `Absent alerts sent (${sentN}/${absent.length})`
+        : `Send Absent Alerts (${sentN}/${absent.length})`;
+  }
+
+  window.sendNextAbsentAlert = function() {
+    const date = document.getElementById("att-date").value || todayISO();
+    const cls = document.getElementById("att-class-filter").value;
+    const dayMap = db.attendance[date] || {};
+    const next = activeStudents().find(s => (cls === "ALL" || s.className === cls) && dayMap[s.id] === "A" && !absentSent.has(`${s.id}|${date}`));
+    if (!next) { showToast("All absent alerts sent."); return; }
+    if (!sendAttendanceWhatsApp(next.id)) {
+      absentSent.add(`${next.id}|${date}`);   // bad number: skip it so the queue moves on
+      showToast(`Skipped ${next.name} — WhatsApp number missing or invalid.`);
+      renderAttendanceList();
+    }
   };
 
   window.markAttendance = function(studentId, status) {
@@ -2731,12 +2853,17 @@
     const code = (db.attendance[date] && db.attendance[date][studentId]) || "";
     if (!code) {
       showToast("Please mark Present, Absent, or Late first.");
-      return;
+      return false;
     }
 
     const key = code === "A" ? "attendance_absent" : code === "L" ? "attendance_late" : "attendance_present";
     const msg = buildMsg(key, { name: s.name, grade: s.className, date: msgDate(date) });
-    openWhatsApp(s.phone, msg);
+    if (openWhatsApp(s.phone, msg)) {
+      absentSent.add(`${s.id}|${date}`);
+      renderAttendanceList();
+      return true;
+    }
+    return false;
   };
 
   /* ---------- Monthly attendance report ---------- */
@@ -5410,6 +5537,24 @@
   logoImgObj.onload = function() {
     drawBirthdayCard();
   };
+
+  /* ---------- More menu (phones) ---------- */
+  window.openMoreMenu = function() { document.getElementById("more-modal").classList.add("open"); };
+  window.closeMoreMenu = function() { document.getElementById("more-modal").classList.remove("open"); };
+  window.moreGo = function(where) {
+    closeMoreMenu();
+    if (where === "add") openNewStudentForm();
+    else if (where === "settings") openSettingsModal();
+    else if (where === "reports") {
+      switchTab("students");
+      setTimeout(() => document.getElementById("pr-card").scrollIntoView({ behavior: "smooth", block: "start" }), 50);
+    } else switchTab(where);
+  };
+
+  // On phones, start with the long sections folded so each tab is short.
+  if (window.innerWidth < 768) {
+    document.querySelectorAll("details.m-collapse").forEach(d => { d.open = false; });
+  }
 
   renderAll();
   initStorage();
