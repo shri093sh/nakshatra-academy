@@ -723,7 +723,15 @@
     font-size: 11px;
     cursor: pointer;
   }
-  .fee-cell-paid:hover, .fee-cell-unpaid:hover {
+  .fee-cell-partial {
+    background: #fffbeb;
+    color: #92400e;
+    font-weight: 700;
+    font-size: 11px;
+    white-space: nowrap;
+    cursor: pointer;
+  }
+  .fee-cell-paid:hover, .fee-cell-unpaid:hover, .fee-cell-partial:hover {
     background: #e0f2fe;
   }
   .fee-date-sub {
@@ -1013,6 +1021,7 @@
     <div class="stats-grid" id="dashboard-stats"></div>
 
     <div id="home-bday-banner" class="bday-alert" style="display:none;"></div>
+    <div id="home-exam-banner" class="bday-alert" style="display:none;background:#eff6ff;border-color:#60a5fa;"></div>
 
     <div class="card">
       <div class="card-title">
@@ -1038,6 +1047,10 @@
             <option value="left">Left the academy</option>
             <option value="ALL">All students</option>
           </select>
+        </div>
+        <div class="field">
+          <label for="stu-batch-filter">Batch</label>
+          <select id="stu-batch-filter" onchange="renderStudentsList()"><option value="ALL">All Batches</option></select>
         </div>
       </div>
       <div id="students-list" class="student-grid"></div>
@@ -1102,8 +1115,8 @@
           </div>
 
           <div class="field">
-            <label for="adm-dob">Date of Birth *</label>
-            <input type="date" id="adm-dob" required>
+            <label for="adm-dob">Date of Birth</label>
+            <input type="date" id="adm-dob">
           </div>
 
           <div class="field">
@@ -1117,23 +1130,23 @@
           </div>
 
           <div class="field">
-            <label for="adm-father">Father's Full Name *</label>
-            <input type="text" id="adm-father" required placeholder="Father's name">
+            <label for="adm-father">Father's Full Name</label>
+            <input type="text" id="adm-father" placeholder="Father's name">
           </div>
 
           <div class="field">
-            <label for="adm-father-occ">Father's Occupation *</label>
-            <input type="text" id="adm-father-occ" required placeholder="e.g., Business / Govt. Employee / Engineer">
+            <label for="adm-father-occ">Father's Occupation</label>
+            <input type="text" id="adm-father-occ" placeholder="e.g., Business / Govt. Employee / Engineer">
           </div>
 
           <div class="field">
-            <label for="adm-mother">Mother's Full Name *</label>
-            <input type="text" id="adm-mother" required placeholder="Mother's name">
+            <label for="adm-mother">Mother's Full Name</label>
+            <input type="text" id="adm-mother" placeholder="Mother's name">
           </div>
 
           <div class="field">
-            <label for="adm-mother-occ">Mother's Occupation *</label>
-            <input type="text" id="adm-mother-occ" required placeholder="e.g., Homemaker / Teacher / Doctor">
+            <label for="adm-mother-occ">Mother's Occupation</label>
+            <input type="text" id="adm-mother-occ" placeholder="e.g., Homemaker / Teacher / Doctor">
           </div>
 
           <div class="field">
@@ -1160,9 +1173,14 @@
             </select>
           </div>
 
+          <div class="field">
+            <label for="adm-batch">Batch / Timing</label>
+            <select id="adm-batch"><option value="">— No batch —</option></select>
+          </div>
+
           <div class="field span-full">
-            <label for="adm-address">Residence Address *</label>
-            <textarea id="adm-address" required placeholder="House No., Street, Area, City, PIN Code"></textarea>
+            <label for="adm-address">Residence Address</label>
+            <textarea id="adm-address" placeholder="House No., Street, Area, City, PIN Code"></textarea>
           </div>
         </div>
 
@@ -1209,6 +1227,10 @@
             <option value="ALL">All Grades</option>
           </select>
         </div>
+        <div class="field span-2">
+          <label for="att-batch-filter">Batch / Timing</label>
+          <select id="att-batch-filter" onchange="renderAttendanceList()"><option value="ALL">All Batches</option></select>
+        </div>
       </div>
       <div class="btn-row" style="margin-bottom:10px;">
         <button type="button" class="btn btn-green" onclick="markAllPresent()">&#10003; Mark All Present</button>
@@ -1238,6 +1260,10 @@
           <select id="att-report-grade" onchange="renderMonthlyAttendance()">
             <option value="ALL">All Grades</option>
           </select>
+        </div>
+        <div class="field">
+          <label for="att-report-batch">Batch</label>
+          <select id="att-report-batch" onchange="renderMonthlyAttendance()"><option value="ALL">All Batches</option></select>
         </div>
       </div>
       <div id="att-monthly-list"></div>
@@ -1327,6 +1353,29 @@
        TAB 5: INDIVIDUAL TEST MARKS & REPORT CARD
   =================================================== -->
   <section id="sec-marks" class="section">
+    <div class="card no-print" id="exam-card">
+      <div class="card-title"><span>Exam Schedule</span></div>
+      <details class="m-collapse" open>
+        <summary style="cursor:pointer;font-weight:800;color:var(--navy);font-size:13.5px;margin-bottom:8px;">+ Schedule a Test</summary>
+        <form id="exam-form" onsubmit="saveExam(event)">
+          <div class="form-grid cols-3">
+            <div class="field"><label for="ex-title">Test Name *</label><input type="text" id="ex-title" required placeholder="e.g., Unit Test 3"></div>
+            <div class="field"><label for="ex-subject">Subject</label><input type="text" id="ex-subject" placeholder="e.g., Mathematics"></div>
+            <div class="field"><label for="ex-date">Date *</label><input type="date" id="ex-date" required></div>
+            <div class="field"><label for="ex-time">Time</label><input type="text" id="ex-time" placeholder="e.g., 10:00 AM"></div>
+            <div class="field"><label for="ex-grade">Grade</label><select id="ex-grade"><option value="ALL">All Grades</option></select></div>
+            <div class="field"><label for="ex-batch">Batch</label><select id="ex-batch"><option value="ALL">All Batches</option></select></div>
+            <div class="field"><label for="ex-max">Maximum Marks</label><input type="number" id="ex-max" min="1" placeholder="e.g., 50"></div>
+            <div class="field span-full"><label for="ex-portion">Portion / Syllabus</label><textarea id="ex-portion" rows="2" placeholder="e.g., Chapters 4 & 5, Exercise 5.1–5.3"></textarea></div>
+          </div>
+          <div class="btn-row" style="margin-top:10px;"><button type="submit" class="btn btn-primary">Save Test</button></div>
+        </form>
+      </details>
+      <div class="chart-title" style="margin-top:12px;">Upcoming tests</div>
+      <div id="exam-upcoming"></div>
+      <div id="exam-past"></div>
+    </div>
+
     <div class="card no-print" id="marks-entry-card">
       <div class="card-title">
         <span>Add Test Marks</span>
@@ -1515,8 +1564,19 @@
             <label for="fee-year">Year *</label>
             <input type="number" id="fee-year" required min="2020" max="2040" value="2026">
           </div>
+          <div class="field" id="fee-months-field">
+            <label for="fee-months-count">Months Paid For</label>
+            <select id="fee-months-count" onchange="onFeeStudentChange(true)">
+              <option value="1">1 month</option>
+              <option value="2">2 months</option>
+              <option value="3">3 months</option>
+              <option value="4">4 months</option>
+              <option value="6">6 months</option>
+              <option value="12">12 months</option>
+            </select>
+          </div>
           <div class="field">
-            <label for="fee-amount">Fee Amount Paid (&#8377;) *</label>
+            <label for="fee-amount">Amount Paid (&#8377;) * <span style="font-weight:400;color:var(--muted);">&mdash; less than the fee = part payment</span></label>
             <input type="number" id="fee-amount" required min="1" step="1" placeholder="e.g., 1500">
           </div>
           <div class="field">
@@ -1552,7 +1612,7 @@
         <span>Fees Register (Grade-wise)</span>
       </summary>
       <div class="btn-row no-print" style="margin-bottom:10px;">
-        <button type="button" class="btn btn-green btn-sm" onclick="exportGradeWiseExcel()">Download Grade-Wise Excel (.xls)</button>
+        <button type="button" class="btn btn-green btn-sm" onclick="exportGradeWiseExcel()">Download Excel (.xlsx)</button>
         <button type="button" class="btn btn-outline btn-sm" onclick="exportGradeWiseCsv()">Download CSV</button>
         <button type="button" class="btn btn-primary btn-sm" onclick="printSection('print-fees')">Print / PDF</button>
       </div>
@@ -1588,7 +1648,7 @@
       </div>
 
       <div class="no-print m-hide" style="font-size:12px;color:var(--muted);background:#f8fafc;border:1px solid #e2e8f0;border-radius:8px;padding:8px 10px;margin-bottom:10px;">
-        <strong>Auto-Synced After Admission:</strong> Every student admitted in Tab 2 automatically appears in their Grade table below. Tap any month cell to enter or edit a fee payment with date, or tap <strong>Download Grade-Wise Excel (.xls)</strong> to get a multi-sheet Excel workbook with a separate tab for every Grade.
+        <strong>Auto-Synced After Admission:</strong> Every student admitted in Tab 2 automatically appears in their Grade table below. Tap any month cell to enter or edit a fee payment with date, or tap <strong>Download Excel (.xlsx)</strong> to get a multi-sheet Excel workbook with a separate tab for every Grade.
       </div>
 
       <div class="swipe-hint no-print">&#8596; Swipe the table left/right to see all months.</div>
@@ -1633,7 +1693,8 @@
     <div class="action-grid">
       <button type="button" class="action-btn" onclick="moreGo('add')"><span class="ico">&#10133;</span>Add Student</button>
       <button type="button" class="action-btn" onclick="moreGo('admission')"><span class="ico">&#128221;</span>Admission Form</button>
-      <button type="button" class="action-btn" onclick="moreGo('marks')"><span class="ico">&#127942;</span>Test Marks</button>
+      <button type="button" class="action-btn" onclick="moreGo('marks')"><span class="ico">&#127942;</span>Tests &amp; Marks</button>
+      <button type="button" class="action-btn" onclick="moreGo('exams')"><span class="ico">&#128197;</span>Exam Schedule</button>
       <button type="button" class="action-btn" onclick="moreGo('birthday')"><span class="ico">&#127874;</span>Birthday Card</button>
       <button type="button" class="action-btn" onclick="moreGo('reports')"><span class="ico">&#128202;</span>Parent Reports</button>
       <button type="button" class="action-btn" onclick="moreGo('settings')"><span class="ico">&#9881;</span>Settings &amp; Backup</button>
@@ -1704,6 +1765,19 @@
       <div class="field">
         <label>Months with NO fee (e.g. summer holidays) &mdash; not counted as pending</label>
         <div class="month-checks" id="set-nofee-months"></div>
+      </div>
+      <div class="field">
+        <label for="set-fee-start-day">Admitted after this day of the month &rarr; fees start next month</label>
+        <input type="number" id="set-fee-start-day" min="1" max="31" value="20">
+      </div>
+      <div class="field">
+        <label>Batches / Timings</label>
+        <div id="set-batches-list"></div>
+        <div class="filters-grid">
+          <input type="text" id="set-batch-name" placeholder="Batch name, e.g. Grade 10 Morning">
+          <input type="text" id="set-batch-time" placeholder="Time, e.g. 7:00–8:00 AM">
+        </div>
+        <div class="btn-row" style="margin-top:6px;"><button type="button" class="btn btn-outline btn-sm" onclick="addBatch()">+ Add Batch</button></div>
       </div>
       <div class="btn-row">
         <button class="btn btn-primary" type="button" onclick="saveAcademySettings()">Save Settings</button>
@@ -1864,6 +1938,24 @@
     return prefix + "_" + Date.now().toString(36) + "_" + Math.random().toString(36).slice(2, 6);
   }
 
+  /* Remembers which WhatsApp messages were sent, even if the page reloads (kept 60 days). */
+  const SENT_KEY = "nakshatra_sent_v1";
+  const sentStore = (() => {
+    let o = {};
+    try { o = JSON.parse(localStorage.getItem(SENT_KEY) || "{}") || {}; } catch (e) { o = {}; }
+    const cutoff = Date.now() - 60 * 86400000;
+    Object.keys(o).forEach(k => { if (o[k] < cutoff) delete o[k]; });
+    return o;
+  })();
+  class PSet {
+    constructor(ns) { this.ns = ns; }
+    has(k) { return !!sentStore[this.ns + ":" + k]; }
+    add(k) {
+      sentStore[this.ns + ":" + k] = Date.now();
+      try { localStorage.setItem(SENT_KEY, JSON.stringify(sentStore)); } catch (e) {}
+    }
+  }
+
   function calcGrade(pct) {
     if (pct >= 90) return "A+";
     if (pct >= 80) return "A";
@@ -2000,6 +2092,9 @@
     if (!parsed.reportNotes || typeof parsed.reportNotes !== "object" || Array.isArray(parsed.reportNotes)) parsed.reportNotes = {};
     if (!Array.isArray(parsed.settings.noFeeMonths)) parsed.settings.noFeeMonths = [];
     if (!parsed.settings.templates || typeof parsed.settings.templates !== "object") parsed.settings.templates = {};
+    if (!Array.isArray(parsed.settings.batches)) parsed.settings.batches = [];
+    if (!Number(parsed.settings.feeStartDay)) parsed.settings.feeStartDay = 20;
+    if (!Array.isArray(parsed.exams)) parsed.exams = [];
     return parsed;
   }
 
@@ -2055,7 +2150,7 @@
     } catch (e) {
       console.warn("Storage load failed:", e);
     }
-    const d = createDefaultDB();
+    const d = migrateDB(createDefaultDB());
     d.meta = { savedAt: 0 };
     return d;
   }
@@ -2073,7 +2168,8 @@
     catch (e) { showToast("Could not save data!"); return; }
 
     idbSet(STORAGE_KEY, json).then(ok => {
-      if (!ok && lsFull) showToast("SAVE FAILED — storage full. Download a backup now!");
+      if (ok) announceSave();
+      else if (lsFull) showToast("SAVE FAILED — storage full. Download a backup now!");
     });
 
     if (!lsFull) {
@@ -2136,7 +2232,7 @@
   }
 
   /* ==================== NAVIGATION ==================== */
-  window.switchTab = function(tabName) {
+  window.switchTab = function(tabName, keepScroll) {
     document.querySelectorAll(".section").forEach(s => s.classList.remove("active"));
     const target = document.getElementById("sec-" + tabName);
     if (target) target.classList.add("active");
@@ -2148,7 +2244,7 @@
       document.querySelector('.m-tab[data-tab="more"]').classList.add("active");
     }
 
-    window.scrollTo({ top: 0, behavior: "smooth" });
+    if (!keepScroll) window.scrollTo({ top: 0, behavior: "smooth" });
 
     if (tabName === "students") renderStudentsTab();
     if (tabName === "admission") { populateAdmissionSelect(); updateAdmissionPreview(); }
@@ -2207,6 +2303,8 @@
     document.getElementById("set-wa").value = st.whatsapp;
     document.getElementById("set-address").value = st.address;
     renderNoFeeMonthChecks();
+    document.getElementById("set-fee-start-day").value = Number(db.settings.feeStartDay) || 20;
+    renderBatchSettings();
     populateTemplateEditor();
     renderStorageStatus();
     document.getElementById("settings-modal").classList.add("open");
@@ -2223,6 +2321,7 @@
     db.settings.whatsapp = document.getElementById("set-wa").value.trim() || "9986445966";
     db.settings.address = document.getElementById("set-address").value.trim() || "Bhavasar Nagar, Vijaypur";
     db.settings.noFeeMonths = Array.from(document.querySelectorAll("#set-nofee-months input:checked")).map(i => i.value);
+    db.settings.feeStartDay = Math.min(31, Math.max(1, Number(document.getElementById("set-fee-start-day").value) || 20));
     saveDB();
     if (document.getElementById("sec-fees").classList.contains("active")) renderFeesTab();
     renderHeader();
@@ -2317,7 +2416,9 @@
     const last = db.meta && db.meta.lastBackup;
     const lines = [
       `<strong>Last backup:</strong> ${last ? new Date(last).toLocaleString("en-IN") : "Never"}`,
-      `<strong>Protected from auto-delete:</strong> ${storagePersisted ? "Yes" : "No (install the app to home screen to improve this)"}`
+      `<strong>Protected from auto-delete:</strong> ${storagePersisted ? "Yes" : "No (install the app to home screen to improve this)"}`,
+      `<strong>Data saved in:</strong> ${location.protocol === "file:" ? "this file copy on this device only" : "this website (" + esc(location.host) + ") on this device"}. ` +
+        `The website and a downloaded file keep <em>separate</em> records &mdash; use one, and move data with Backup &rarr; Restore.`
     ];
     el.innerHTML = lines.join("<br>");
     if (navigator.storage && navigator.storage.estimate) {
@@ -2408,6 +2509,12 @@
       getUniqueClasses().map(c => `<option value="${esc(c)}">${esc(c)}</option>`).join("");
     clsFilter.value = getUniqueClasses().includes(prev) ? prev : "ALL";
 
+    fillBatchSelect("stu-batch-filter", "All Batches");
+    const exBanner = document.getElementById("home-exam-banner");
+    const exHtml = upcomingExamsHtml(7);
+    exBanner.style.display = exHtml ? "block" : "none";
+    exBanner.innerHTML = exHtml;
+
     renderStudentsList();
     renderParentReportList();
   }
@@ -2419,6 +2526,7 @@
     const list = db.students.filter(s => {
       if (cls !== "ALL" && s.className !== cls) return false;
       if (stF !== "ALL" && stuStatus(s) !== stF) return false;
+      if (!matchesBatch(s, document.getElementById("stu-batch-filter").value)) return false;
       if (!q) return true;
       return (s.name + " " + s.fatherName + " " + s.motherName + " " + s.phone + " " + s.rollNo).toLowerCase().includes(q);
     });
@@ -2439,7 +2547,7 @@
           <img class="stu-avatar" src="${s.photo || DEFAULT_AVATAR}" alt="">
           <div class="stu-row-main">
             <div class="stu-row-name">${esc(s.name)}${statusBadge}</div>
-            <div class="stu-row-meta">${esc(s.className || "—")} &bull; ${esc(s.rollNo || "—")} &bull; Att ${att.total ? att.pct + "%" : "—"}</div>
+            <div class="stu-row-meta">${esc(s.className || "—")}${s.batchId ? " &bull; " + esc((getBatches().find(b => b.id === s.batchId) || {}).name || "") : ""} &bull; ${esc(s.rollNo || "—")} &bull; Att ${att.total ? att.pct + "%" : "—"}</div>
           </div>
           ${tel.length >= 11 ? `<a class="icon-act call" href="tel:+${tel}" onclick="event.stopPropagation()" aria-label="Call ${esc(s.name)}">&#128222;</a>` : ""}
           <button type="button" class="icon-act wa" onclick="event.stopPropagation();openWhatsApp('${esc(s.phone)}','')" aria-label="WhatsApp ${esc(s.name)}">&#128172;</button>
@@ -2536,7 +2644,9 @@
           <tr><th>Mother</th><td>${esc(s.motherName)} (${esc(s.motherOcc)})</td></tr>
           <tr><th>Address</th><td>${esc(s.address)}</td></tr>
           <tr><th>Attendance</th><td>Present ${att.present} | Late ${att.late} | Absent ${att.absent} (${att.pct}%)</td></tr>
-          <tr><th>Monthly Fee</th><td>${s.monthlyFee ? "&#8377;" + esc(s.monthlyFee) : "Not set"}</td></tr>
+          <tr><th>Batch</th><td>${esc(batchName(s.batchId) || "—")}</td></tr>
+          <tr><th>Monthly Fee</th><td>${s.monthlyFee ? "&#8377;" + esc(s.monthlyFee) : "Not set"}${Array.isArray(s.feeHistory) && s.feeHistory.length > 1 ? `<div class="list-row-sub">History: ${s.feeHistory.map(e => `${e.from === "0000-00" ? "earlier" : "from " + esc(e.from)}: &#8377;${esc(e.amount)}`).join("; ")}</div>` : ""}</td></tr>
+          ${Array.isArray(s.breaks) && s.breaks.length ? `<tr><th>Breaks (no fee)</th><td>${s.breaks.map(b => `${esc(b.from)} to ${b.to ? esc(b.to) : "now"}`).join("; ")}</td></tr>` : ""}
           <tr><th>Fee Payments</th><td>${(db.fees || []).filter(f => f.studentId === id).length}</td></tr>
           <tr><th>Tests</th><td>${stuMarks.length}</td></tr>
         </table>
@@ -2583,8 +2693,10 @@
     document.getElementById("adm-load-student").value = "";
     document.getElementById("admission-form").reset();
     document.getElementById("adm-date").value = todayISO();
-    document.getElementById("adm-roll").value = "NA-" + String(db.students.length + 1).padStart(3, "0");
+    document.getElementById("adm-roll").value = nextRollNo();
     document.getElementById("adm-status").value = "active";
+    fillAdmissionBatchSelect();
+    document.getElementById("adm-batch").value = "";
     admPhotoData = "";
     document.getElementById("adm-photo-preview").src = DEFAULT_AVATAR;
     updateAdmissionPreview();
@@ -2610,6 +2722,8 @@
     document.getElementById("adm-monthly-fee").value = s.monthlyFee || "";
     document.getElementById("adm-address").value = s.address || "";
     document.getElementById("adm-status").value = stuStatus(s);
+    fillAdmissionBatchSelect();
+    document.getElementById("adm-batch").value = s.batchId || "";
     admPhotoData = s.photo || "";
     document.getElementById("adm-photo-preview").src = admPhotoData || DEFAULT_AVATAR;
     updateAdmissionPreview();
@@ -2627,10 +2741,11 @@
       motherName: document.getElementById("adm-mother").value.trim(),
       motherOcc: document.getElementById("adm-mother-occ").value.trim(),
       admissionDate: document.getElementById("adm-date").value || todayISO(),
-      rollNo: document.getElementById("adm-roll").value.trim() || ("NA-" + String(db.students.length + 1).padStart(3, "0")),
+      rollNo: document.getElementById("adm-roll").value.trim() || nextRollNo(),
       monthlyFee: document.getElementById("adm-monthly-fee").value ? Number(document.getElementById("adm-monthly-fee").value) : "",
       address: document.getElementById("adm-address").value.trim(),
       status: document.getElementById("adm-status").value || "active",
+      batchId: document.getElementById("adm-batch").value || "",
       photo: admPhotoData
     };
   }
@@ -2643,13 +2758,35 @@
       if (idx >= 0) {
         const old = db.students[idx];
         const merged = Object.assign({}, old, v);   // keep any extra fields (e.g. leftDate)
-        if (v.status === "active") delete merged.leftDate;
-        else if (stuStatus(old) !== v.status || !merged.leftDate) merged.leftDate = todayISO();
+        const was = stuStatus(old), now = v.status;
+        if (now === "active") delete merged.leftDate;
+        else if (was !== now || !merged.leftDate) merged.leftDate = todayISO();
+        // Breaks: months while Inactive are not charged
+        merged.breaks = Array.isArray(old.breaks) ? old.breaks.map(b => Object.assign({}, b)) : [];
+        const open = merged.breaks.find(b => !b.to);
+        if (now === "inactive" && was !== "inactive" && !open) merged.breaks.push({ from: curYM(), to: null });
+        if (was === "inactive" && now !== "inactive" && open) {
+          open.to = ymAdd(curYM(), -1);
+          if (open.to < open.from) merged.breaks = merged.breaks.filter(b => b !== open);   // same-month on/off
+        }
+        if (!merged.breaks.length) delete merged.breaks;
+        // Fee history: a new fee applies from this month; older months keep the old fee
+        const oldFee = Number(old.monthlyFee) || 0, newFee = Number(v.monthlyFee) || 0;
+        if (oldFee && newFee && oldFee !== newFee) {
+          const h = Array.isArray(old.feeHistory) && old.feeHistory.length ? old.feeHistory.map(e => Object.assign({}, e)) : [{ from: "0000-00", amount: oldFee }];
+          const cm = curYM();
+          const same = h.find(e => e.from === cm);
+          if (same) same.amount = newFee; else h.push({ from: cm, amount: newFee });
+          merged.feeHistory = h;
+        }
+        if (!merged.batchId) delete merged.batchId;
         db.students[idx] = merged;
       } else db.students.push(v);
       showToast("Student information updated!");
     } else {
       v.id = uid("stu");
+      if (db.students.some(x => (x.rollNo || "").toLowerCase() === (v.rollNo || "").toLowerCase())) v.rollNo = nextRollNo();
+      if (!v.batchId) delete v.batchId;
       db.students.push(v);
       document.getElementById("adm-id").value = v.id;
       showToast("New student admitted & saved!");
@@ -2748,6 +2885,7 @@
     clsFilter.innerHTML = `<option value="ALL">All Grades</option>` +
       getUniqueClasses().map(c => `<option value="${esc(c)}">${esc(c)}</option>`).join("");
     clsFilter.value = getUniqueClasses().includes(prev) ? prev : "ALL";
+    fillBatchSelect("att-batch-filter", "All Batches");
 
     renderAttendanceList();
     renderMonthlyAttendance();
@@ -2756,8 +2894,9 @@
   window.renderAttendanceList = function() {
     const date = document.getElementById("att-date").value || todayISO();
     const cls = document.getElementById("att-class-filter").value;
+    const bat = document.getElementById("att-batch-filter").value;
     const dayMap = db.attendance[date] || {};
-    const list = activeStudents().filter(s => cls === "ALL" || s.className === cls);
+    const list = activeStudents().filter(s => (cls === "ALL" || s.className === cls) && matchesBatch(s, bat));
 
     let p = 0, a = 0, l = 0;
     list.forEach(s => {
@@ -2782,7 +2921,7 @@
           <img class="att-thumb" src="${s.photo || DEFAULT_AVATAR}" alt="">
           <div class="att-line-main">
             <div class="att-line-name">${esc(s.name)}</div>
-            <div class="att-line-sub">${esc(s.className)} &bull; ${overall.total ? overall.pct + "%" : "new"}</div>
+            <div class="att-line-sub">${esc(s.className)}${s.batchId ? " &bull; " + esc((getBatches().find(b => b.id === s.batchId) || {}).name || "") : ""} &bull; ${overall.total ? overall.pct + "%" : "new"}</div>
           </div>
           <div class="att-seg">
             <button type="button" class="${status === "P" ? "sel-P" : ""}" title="Present" aria-label="Present" onclick="markAttendance('${s.id}','P')">P</button>
@@ -2797,7 +2936,7 @@
   };
 
   /* ---------- Absent alerts, one parent at a time ---------- */
-  const absentSent = new Set();   // "studentId|date"
+  const absentSent = new PSet("absent");   // "studentId|date"
 
   function updateAbsentButton(list, date, dayMap) {
     const absent = list.filter(s => dayMap[s.id] === "A");
@@ -2815,7 +2954,8 @@
     const date = document.getElementById("att-date").value || todayISO();
     const cls = document.getElementById("att-class-filter").value;
     const dayMap = db.attendance[date] || {};
-    const next = activeStudents().find(s => (cls === "ALL" || s.className === cls) && dayMap[s.id] === "A" && !absentSent.has(`${s.id}|${date}`));
+    const bat = document.getElementById("att-batch-filter").value;
+    const next = activeStudents().find(s => (cls === "ALL" || s.className === cls) && matchesBatch(s, bat) && dayMap[s.id] === "A" && !absentSent.has(`${s.id}|${date}`));
     if (!next) { showToast("All absent alerts sent."); return; }
     if (!sendAttendanceWhatsApp(next.id)) {
       absentSent.add(`${next.id}|${date}`);   // bad number: skip it so the queue moves on
@@ -2836,14 +2976,16 @@
   window.markAllPresent = function() {
     const date = document.getElementById("att-date").value || todayISO();
     const cls = document.getElementById("att-class-filter").value;
+    const bat = document.getElementById("att-batch-filter").value;
     if (!db.attendance[date]) db.attendance[date] = {};
-    activeStudents().filter(s => cls === "ALL" || s.className === cls).forEach(s => {
-      db.attendance[date][s.id] = "P";
+    let n = 0;
+    activeStudents().filter(s => (cls === "ALL" || s.className === cls) && matchesBatch(s, bat)).forEach(s => {
+      if (!db.attendance[date][s.id]) { db.attendance[date][s.id] = "P"; n++; }   // keep Absent / Late already marked
     });
     saveDB();
     renderAttendanceList();
     renderMonthlyAttendance();
-    showToast("Marked all visible students Present!");
+    showToast(n ? `Marked ${n} unmarked student(s) Present. Absent/Late kept.` : "Everyone is already marked.");
   };
 
   window.sendAttendanceWhatsApp = function(studentId) {
@@ -2869,18 +3011,25 @@
   /* ---------- Monthly attendance report ---------- */
   const MONTH_LONG = ["January","February","March","April","May","June","July","August","September","October","November","December"];
 
+  // nm = class days (attendance taken for the student's batch/grade) on which this student was left unmarked
   function getMonthlyAttendance(studentId, ym) {
-    let p = 0, a = 0, l = 0;
-    const absentDays = [];
+    let p = 0, a = 0, l = 0, nm = 0;
+    const absentDays = [], unmarkedDays = [];
+    const me = getStudent(studentId);
+    const peers = me ? db.students.filter(x => x.id !== me.id && (me.batchId ? x.batchId === me.batchId : x.className === me.className)) : [];
     Object.keys(db.attendance || {}).sort().forEach(d => {
       if (d.slice(0, 7) !== ym) return;
-      const st = db.attendance[d][studentId];
+      const day = db.attendance[d] || {};
+      const st = day[studentId];
       if (st === "P") p++;
       else if (st === "L") l++;
       else if (st === "A") { a++; absentDays.push(d); }
+      else if (me && isActive(me) && (!me.admissionDate || d >= me.admissionDate) && d <= todayISO() && peers.some(x => day[x.id])) {
+        nm++; unmarkedDays.push(d);
+      }
     });
     const total = p + a + l;
-    return { p, a, l, total, pct: total ? Math.round(((p + l) / total) * 100) : null, absentDays };
+    return { p, a, l, nm, total, pct: total ? Math.round(((p + l) / total) * 100) : null, absentDays, unmarkedDays };
   }
 
   function ymLabel(ym) {
@@ -2900,8 +3049,9 @@
     gSel.innerHTML = `<option value="ALL">All Grades</option>` + grades.map(g => `<option value="${esc(g)}">${esc(g)}</option>`).join("");
     gSel.value = grades.includes(prevG) ? prevG : "ALL";
 
+    const repBatch = fillBatchSelect("att-report-batch", "All Batches");
     const rows = activeStudents()
-      .filter(s => gSel.value === "ALL" || s.className === gSel.value)
+      .filter(s => (gSel.value === "ALL" || s.className === gSel.value) && matchesBatch(s, repBatch))
       .map(s => ({ s, r: getMonthlyAttendance(s.id, ym) }))
       .sort((x, y) => (x.r.pct === null ? 999 : x.r.pct) - (y.r.pct === null ? 999 : y.r.pct) || x.s.name.localeCompare(y.s.name));
 
@@ -2922,7 +3072,7 @@
         <div class="list-row ${low ? "low" : ""}">
           <div class="list-row-main">
             <div class="list-row-name">${esc(s.name)} ${pctBadge}</div>
-            <div class="list-row-sub">${esc(s.className)} &bull; P ${r.p} &bull; L ${r.l} &bull; A ${r.a} &bull; ${r.total} class day(s)</div>
+            <div class="list-row-sub">${esc(s.className)} &bull; P ${r.p} &bull; L ${r.l} &bull; A ${r.a} &bull; ${r.total} class day(s)${r.nm ? ` &bull; <strong style="color:#b45309;">${r.nm} day(s) not marked</strong>` : ""}</div>
           </div>
           <div class="btn-row">
             <button type="button" class="btn btn-wa btn-sm" ${r.total ? "" : "disabled"} onclick="sendMonthlyAttendanceWhatsApp('${s.id}')">WhatsApp Report</button>
@@ -3007,7 +3157,7 @@
       : [stu];
 
     targets.forEach(targetStu => {
-      const idx = db.cwhw.findIndex(x => x.date === date && x.studentId === targetStu.id && x.subject.toLowerCase() === subject.toLowerCase());
+      const idx = db.cwhw.findIndex(x => x.date === date && x.studentId === targetStu.id && (x.subject || "").toLowerCase() === subject.toLowerCase());
       const rec = {
         id: idx >= 0 ? db.cwhw[idx].id : uid("cwhw"),
         date,
@@ -3103,7 +3253,7 @@
     `;
   };
 
-  const cwhwSent = new Set();
+  const cwhwSent = new PSet("cwhw");
   let cwhwQueue = [];
 
   function cwhwMessage(s, r) {
@@ -3165,6 +3315,8 @@
   function renderMarksTab() {
     const dEl = document.getElementById("mk-date");
     if (!dEl.value) dEl.value = todayISO();
+    renderExamForm();
+    renderExamList();
 
     const sel = document.getElementById("mk-student");
     const prev = sel.value;
@@ -3731,7 +3883,7 @@
   }
 
   /* ---------- Pending fees + WhatsApp reminders ---------- */
-  const remindedThisSession = new Set();   // "studentId|year|month"
+  const remindedThisSession = new PSet("feeRem");   // "studentId|year-month"
   let pendingFeeQueue = [];
 
   function currentFeeView() {
@@ -3830,12 +3982,21 @@
     }
   };
 
-  window.onFeeStudentChange = function() {
-    const stuId = document.getElementById("fee-student").value;
-    const s = getStudent(stuId);
-    if (s && s.monthlyFee && !document.getElementById("fee-edit-id").value) {
-      document.getElementById("fee-amount").value = s.monthlyFee;
+  // Fills the amount: fee for the chosen month(s), minus anything already paid for a single month.
+  window.onFeeStudentChange = function(force) {
+    if (document.getElementById("fee-edit-id").value) return;
+    const s = getStudent(document.getElementById("fee-student").value);
+    if (!s) return;
+    const y = String(document.getElementById("fee-year").value || todayISO().slice(0, 4));
+    const m = String(document.getElementById("fee-month").value).padStart(2, "0");
+    const n = Number(document.getElementById("fee-months-count").value) || 1;
+    let total = 0;
+    for (let i = 0; i < n; i++) {
+      const ym = ymAdd(`${y}-${m}`, i);
+      const st = monthState(s, ym.slice(0, 4), ym.slice(5, 7));
+      total += st.status === "unpaid" ? st.due : st.balance;
     }
+    if (total || force) document.getElementById("fee-amount").value = total || "";
   };
 
   window.resetFeeForm = function() {
@@ -3846,41 +4007,54 @@
     document.getElementById("fee-date").value = today;
     document.getElementById("fee-mode").value = "Cash";
     document.getElementById("fee-remarks").value = "";
-    const s = getStudent(document.getElementById("fee-student").value);
-    document.getElementById("fee-amount").value = (s && s.monthlyFee) ? s.monthlyFee : "";
+    document.getElementById("fee-months-count").value = "1";
+    document.getElementById("fee-months-field").style.display = "";
+    document.getElementById("fee-amount").value = "";
+    onFeeStudentChange(true);
   };
 
+  // Paid month -> edit the latest payment. Unpaid or part-paid month -> new payment for the balance.
   window.prefillFeeCell = function(studentId, year, monthCode) {
     const s = getStudent(studentId);
     if (!s) return;
-    const existing = getFeeRecord(studentId, year, monthCode);
+    const st = monthState(s, year, monthCode);
     document.getElementById("fee-student").value = studentId;
     document.getElementById("fee-year").value = year;
     document.getElementById("fee-month").value = String(monthCode).padStart(2, "0");
-    if (existing) {
+    document.getElementById("fee-months-count").value = "1";
+    if (st.status === "paid") {
+      const existing = monthPayments(studentId, year, monthCode).sort((a, b) => (b.paidDate || "").localeCompare(a.paidDate || ""))[0];
       document.getElementById("fee-edit-id").value = existing.id;
+      document.getElementById("fee-months-field").style.display = "none";
       document.getElementById("fee-amount").value = existing.amount;
       document.getElementById("fee-date").value = existing.paidDate || todayISO();
       document.getElementById("fee-mode").value = existing.mode || "Cash";
       document.getElementById("fee-remarks").value = existing.remarks || "";
-      showToast(`Loaded ${s.name} — ${monthCodeToName(monthCode)} ${year} fee record.`);
+      showToast(`Editing ${s.name}'s ${monthCodeToName(monthCode)} ${year} payment (${existing.receiptNo || "no receipt"}).`);
     } else {
       document.getElementById("fee-edit-id").value = "";
-      document.getElementById("fee-amount").value = s.monthlyFee || "";
+      document.getElementById("fee-months-field").style.display = "";
+      document.getElementById("fee-amount").value = st.status === "partial" ? st.balance : (st.due || "");
       document.getElementById("fee-date").value = todayISO();
       document.getElementById("fee-mode").value = "Cash";
       document.getElementById("fee-remarks").value = "";
-      showToast(`Ready to enter ${monthCodeToName(monthCode)} ${year} fee for ${s.name}.`);
+      showToast(st.status === "partial"
+        ? `${s.name}: ₹${st.paid} of ₹${st.due} paid for ${monthCodeToName(monthCode)} — enter the balance.`
+        : `Ready to enter ${monthCodeToName(monthCode)} ${year} fee for ${s.name}.`);
     }
     document.getElementById("fees-entry-card").scrollIntoView({ behavior: "smooth", block: "start" });
   };
 
   function buildFeePaidMessage(s, rec) {
     ensureReceiptNo(rec);
+    const group = receiptGroup(rec);
+    const total = group.reduce((t, f) => t + (Number(f.amount) || 0), 0);
+    const bal = group.length === 1 ? monthState(s, rec.year, rec.month).balance : 0;
     return buildMsg("fee_paid", {
       name: s.name, grade: s.className, receipt_no: rec.receiptNo,
-      month: msgMonth(rec.month, rec.year), amount: Number(rec.amount).toLocaleString("en-IN"),
-      paid_date: msgDate(rec.paidDate), mode: rec.mode || "Cash", remarks: rec.remarks || ""
+      month: groupMonthText(group, msgLang()), amount: total.toLocaleString("en-IN"),
+      paid_date: msgDate(rec.paidDate), mode: rec.mode || "Cash", remarks: rec.remarks || "",
+      balance: bal ? bal.toLocaleString("en-IN") : ""
     });
   }
 
@@ -3918,44 +4092,55 @@
     const paidDate = document.getElementById("fee-date").value || todayISO();
     const mode = document.getElementById("fee-mode").value || "Cash";
     const remarks = document.getElementById("fee-remarks").value.trim();
+    const editId = document.getElementById("fee-edit-id").value;
+    const nMonths = editId ? 1 : (Number(document.getElementById("fee-months-count").value) || 1);
 
     if (!amount || amount <= 0) {
       showToast("Please enter a valid fee amount.");
       return;
     }
 
-    // Update student's default monthlyFee if not set yet
-    if (!s.monthlyFee) s.monthlyFee = amount;
-
-    const editId = document.getElementById("fee-edit-id").value;
-    let idx = editId ? db.fees.findIndex(f => f.id === editId) : -1;
-    if (idx < 0) {
-      idx = db.fees.findIndex(f => f.studentId === studentId && String(f.year) === year && String(f.month).padStart(2, "0") === month);
+    let rec;
+    if (editId) {
+      // Editing one existing payment
+      const idx = db.fees.findIndex(f => f.id === editId);
+      if (idx < 0) { showToast("That payment no longer exists."); return; }
+      rec = Object.assign({}, db.fees[idx], { studentId, year, month, amount, paidDate, mode, remarks });
+      db.fees[idx] = rec;
+      ensureReceiptNo(rec);
+    } else {
+      if (nMonths === 1 && monthState(s, year, month).status === "paid" &&
+          !confirm(`${s.name} has already paid in full for ${monthCodeToName(month)} ${year}.\n\nAdd another payment for this month anyway?`)) return;
+      if (!s.monthlyFee) s.monthlyFee = Math.round(amount / nMonths);
+      // Split across months; the last month takes any rounding remainder. All share one receipt.
+      const receiptNo = nextReceiptNo();
+      const per = Math.floor(amount / nMonths);
+      for (let i = 0; i < nMonths; i++) {
+        const ym = ymAdd(`${year}-${month}`, i);
+        const r = {
+          id: uid("fee"), studentId, year: ym.slice(0, 4), month: ym.slice(5, 7),
+          amount: i === nMonths - 1 ? amount - per * (nMonths - 1) : per,
+          paidDate, mode, remarks, receiptNo
+        };
+        db.fees.push(r);
+        if (i === 0) rec = r;
+      }
     }
-
-    const rec = {
-      id: idx >= 0 ? db.fees[idx].id : uid("fee"),
-      studentId,
-      year,
-      month,
-      amount,
-      paidDate,
-      mode,
-      remarks
-    };
-    if (idx >= 0 && db.fees[idx].receiptNo) rec.receiptNo = db.fees[idx].receiptNo;
-
-    if (idx >= 0) db.fees[idx] = rec;
-    else db.fees.push(rec);
-    ensureReceiptNo(rec);
 
     saveDB();
     document.getElementById("fees-view-year").value = year;
     document.getElementById("fees-status-month").value = month;
     document.getElementById("fee-edit-id").value = "";
     document.getElementById("fee-remarks").value = "";
+    document.getElementById("fee-months-count").value = "1";
+    document.getElementById("fee-months-field").style.display = "";
     renderFeesTab();
-    showToast(`Fees saved for ${s.name} (${monthCodeToName(month)} ${year})!`);
+    const st = monthState(s, year, month);
+    showToast(nMonths > 1
+      ? `Saved ₹${amount} for ${s.name} covering ${nMonths} months (${rec.receiptNo}).`
+      : st.status === "partial"
+        ? `Part payment saved: ₹${st.paid} of ₹${st.due} for ${monthCodeToName(month)} — ₹${st.balance} balance.`
+        : `Fees saved for ${s.name} (${monthCodeToName(month)} ${year})!`);
 
     if (sendWA === "receipt") {
       openFeeReceipt(rec.id);
@@ -4001,9 +4186,10 @@
     let paidCount = 0, unpaidCount = 0, monthTotal = 0, yearTotal = 0;
 
     visibleStudents.forEach(s => {
-      const mRec = getFeeRecord(s.id, year, statusMonth);
-      if (mRec) { paidCount++; monthTotal += Number(mRec.amount || 0); }
-      else unpaidCount++;
+      const mSt = monthState(s, year, statusMonth);
+      monthTotal += mSt.paid;
+      if (mSt.status === "paid") paidCount++;
+      else unpaidCount++;   // unpaid or part-paid
       (db.fees || []).forEach(f => {
         if (f.studentId === s.id && String(f.year) === String(year)) {
           yearTotal += Number(f.amount || 0);
@@ -4032,10 +4218,12 @@
         let stuYearTotal = 0;
         const mCells = MONTH_SHORT.map((_, mIdx) => {
           const mCode = String(mIdx + 1).padStart(2, "0");
-          const rec = getFeeRecord(s.id, year, mCode);
-          if (rec) {
-            stuYearTotal += Number(rec.amount || 0);
-            return `<td class="fee-cell-paid" title="Tap to edit or resend receipt" onclick="prefillFeeCell('${s.id}','${year}','${mCode}')">&#8377;${rec.amount}<span class="fee-date-sub">${formatShortDate(rec.paidDate)}</span></td>`;
+          const mst = monthState(s, year, mCode);
+          if (mst.status !== "unpaid") {
+            stuYearTotal += mst.paid;
+            const lastPay = monthPayments(s.id, year, mCode).sort((a, b) => (b.paidDate || "").localeCompare(a.paidDate || ""))[0];
+            const part = mst.status === "partial";
+            return `<td class="${part ? "fee-cell-partial" : "fee-cell-paid"}" title="${part ? "Part paid — tap to add the balance" : "Tap to edit"}" onclick="prefillFeeCell('${s.id}','${year}','${mCode}')">&#8377;${mst.paid}${part ? `<span class="fee-date-sub">of &#8377;${mst.due}</span>` : ""}<span class="fee-date-sub">${formatShortDate(lastPay && lastPay.paidDate)}</span></td>`;
           }
           return `<td class="fee-cell-unpaid" title="Tap to enter fee for ${MONTH_NAMES[mIdx]}" onclick="prefillFeeCell('${s.id}','${year}','${mCode}')">—</td>`;
         }).join("");
@@ -4059,7 +4247,7 @@
             <td style="white-space:nowrap;">${esc(s.fatherName || "—")}</td>
             <td style="white-space:nowrap;">${esc(s.phone || "—")}</td>
             <td style="white-space:nowrap;">${formatShortDate(s.admissionDate)}</td>
-            <td style="white-space:nowrap;">${s.monthlyFee ? "&#8377;" + s.monthlyFee : "—"}</td>
+            <td style="white-space:nowrap;">${feeDueFor(s, curYM()) ? "&#8377;" + feeDueFor(s, curYM()) : "—"}</td>
             ${mCells}
             <td style="white-space:nowrap;font-weight:800;color:var(--navy);">&#8377;${stuYearTotal.toLocaleString("en-IN")}</td>
             <td style="white-space:nowrap;">${pendCell}</td>
@@ -4138,7 +4326,7 @@
                 <td style="white-space:nowrap;">${esc(f.receiptNo || "—")}</td>
                 <td><span class="badge badge-aqua">${esc(s ? s.className : "—")}</span></td>
                 <td><strong>${esc(s ? s.name : "Unknown")}</strong></td>
-                <td style="white-space:nowrap;">${monthCodeToName(f.month)} ${esc(f.year)}</td>
+                <td style="white-space:nowrap;">${monthCodeToName(f.month)} ${esc(f.year)}${s && monthState(s, f.year, f.month).status === "partial" ? ` <span class="badge badge-amber">part</span>` : ""}</td>
                 <td style="white-space:nowrap;"><strong>&#8377;${Number(f.amount).toLocaleString("en-IN")}</strong></td>
                 <td>${esc(f.mode || "Cash")}</td>
                 <td>${esc(f.remarks || "—")}</td>
@@ -4177,219 +4365,6 @@
     return finalName;
   }
 
-  function buildExcelWorksheetXml(sheetName, titleLine, studentsList, year) {
-    const headers = [
-      "Sr.No", "Roll No", "Student Name", "Grade", "Father Name", "Parent WhatsApp",
-      "Admission Date", "Monthly Fee (Rs)",
-      "Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec",
-      "Total Paid (" + year + ")"
-    ];
-    let grandTotal = 0;
-
-    let rowsXml = `
-      <Row ss:Height="24">
-        <Cell ss:MergeAcross="${headers.length - 1}" ss:StyleID="sTitle"><Data ss:Type="String">${xmlEsc(titleLine)}</Data></Cell>
-      </Row>
-      <Row ss:Height="20">
-        ${headers.map(h => `<Cell ss:StyleID="sHeader"><Data ss:Type="String">${xmlEsc(h)}</Data></Cell>`).join("")}
-      </Row>
-    `;
-
-    studentsList.forEach((s, idx) => {
-      let stuTotal = 0;
-      const monthCells = MONTH_SHORT.map((_, mIdx) => {
-        const mCode = String(mIdx + 1).padStart(2, "0");
-        const rec = getFeeRecord(s.id, year, mCode);
-        if (rec) {
-          stuTotal += Number(rec.amount || 0);
-          return `<Cell ss:StyleID="sPaid"><Data ss:Type="String">Rs.${rec.amount} (${formatShortDate(rec.paidDate)})</Data></Cell>`;
-        }
-        return `<Cell ss:StyleID="sUnpaid"><Data ss:Type="String">-</Data></Cell>`;
-      }).join("");
-      grandTotal += stuTotal;
-
-      rowsXml += `
-        <Row>
-          <Cell ss:StyleID="sCenter"><Data ss:Type="Number">${idx + 1}</Data></Cell>
-          <Cell ss:StyleID="sCell"><Data ss:Type="String">${xmlEsc(s.rollNo || "")}</Data></Cell>
-          <Cell ss:StyleID="sBold"><Data ss:Type="String">${xmlEsc(s.name || "")}</Data></Cell>
-          <Cell ss:StyleID="sCell"><Data ss:Type="String">${xmlEsc(s.className || "")}</Data></Cell>
-          <Cell ss:StyleID="sCell"><Data ss:Type="String">${xmlEsc(s.fatherName || "")}</Data></Cell>
-          <Cell ss:StyleID="sCell"><Data ss:Type="String">${xmlEsc(s.phone || "")}</Data></Cell>
-          <Cell ss:StyleID="sCenter"><Data ss:Type="String">${xmlEsc(formatDateDisplay(s.admissionDate))}</Data></Cell>
-          <Cell ss:StyleID="sNum"><Data ss:Type="${s.monthlyFee ? "Number" : "String"}">${s.monthlyFee ? Number(s.monthlyFee) : "-"}</Data></Cell>
-          ${monthCells}
-          <Cell ss:StyleID="sTotalNum"><Data ss:Type="Number">${stuTotal}</Data></Cell>
-        </Row>
-      `;
-    });
-
-    rowsXml += `
-      <Row ss:Height="20">
-        <Cell ss:MergeAcross="${headers.length - 2}" ss:StyleID="sTotalLabel"><Data ss:Type="String">TOTAL COLLECTED (${xmlEsc(year)})</Data></Cell>
-        <Cell ss:StyleID="sTotalNum"><Data ss:Type="Number">${grandTotal}</Data></Cell>
-      </Row>
-    `;
-
-    const colWidths = [38, 62, 130, 72, 115, 88, 78, 78, 86, 86, 86, 86, 86, 86, 86, 86, 86, 86, 86, 86, 90];
-    const colsXml = colWidths.map(w => `<Column ss:AutoFitWidth="0" ss:Width="${w}"/>`).join("");
-
-    return `
-      <Worksheet ss:Name="${xmlEsc(sheetName)}">
-        <Table>
-          ${colsXml}
-          ${rowsXml}
-        </Table>
-      </Worksheet>
-    `;
-  }
-
-  window.exportGradeWiseExcel = function() {
-    if (db.students.length === 0) {
-      showToast("No admitted students to export yet.");
-      return;
-    }
-    const year = String(document.getElementById("fees-view-year").value || todayISO().slice(0, 4));
-    const groups = getGradesGroupedStudents("ALL", year);
-    const allStudents = groups.reduce((acc, g) => acc.concat(g.students), []);
-    const usedNames = new Set();
-
-    let worksheetsXml = buildExcelWorksheetXml(
-      sanitizeSheetName("All Students Summary", usedNames),
-      `${db.settings.academyName} — Class/Grade-Wise Student & Monthly Fees Register (${year}) — ${db.settings.address}`,
-      allStudents,
-      year
-    );
-
-    groups.forEach(grp => {
-      worksheetsXml += buildExcelWorksheetXml(
-        sanitizeSheetName(grp.grade, usedNames),
-        `${db.settings.academyName} — ${grp.grade} Students & Monthly Fees (${year})`,
-        grp.students,
-        year
-      );
-    });
-
-    const workbookXml =
-`<?xml version="1.0" encoding="UTF-8"?>
-<?mso-application progid="Excel.Sheet"?>
-<Workbook xmlns="urn:schemas-microsoft-com:office:spreadsheet"
- xmlns:o="urn:schemas-microsoft-com:office:office"
- xmlns:x="urn:schemas-microsoft-com:office:excel"
- xmlns:ss="urn:schemas-microsoft-com:office:spreadsheet">
- <Styles>
-  <Style ss:ID="Default" ss:Name="Normal">
-   <Alignment ss:Vertical="Center"/>
-   <Font ss:FontName="Arial" ss:Size="10"/>
-  </Style>
-  <Style ss:ID="sTitle">
-   <Alignment ss:Horizontal="Center" ss:Vertical="Center"/>
-   <Font ss:FontName="Arial" ss:Size="12" ss:Bold="1" ss:Color="#FFFFFF"/>
-   <Interior ss:Color="#0F2942" ss:Pattern="Solid"/>
-  </Style>
-  <Style ss:ID="sHeader">
-   <Alignment ss:Horizontal="Center" ss:Vertical="Center" ss:WrapText="1"/>
-   <Font ss:FontName="Arial" ss:Size="10" ss:Bold="1" ss:Color="#0F2942"/>
-   <Interior ss:Color="#E2E8F0" ss:Pattern="Solid"/>
-   <Borders>
-    <Border ss:Position="Bottom" ss:LineStyle="Continuous" ss:Weight="1"/>
-    <Border ss:Position="Left" ss:LineStyle="Continuous" ss:Weight="1"/>
-    <Border ss:Position="Right" ss:LineStyle="Continuous" ss:Weight="1"/>
-    <Border ss:Position="Top" ss:LineStyle="Continuous" ss:Weight="1"/>
-   </Borders>
-  </Style>
-  <Style ss:ID="sCell">
-   <Borders>
-    <Border ss:Position="Bottom" ss:LineStyle="Continuous" ss:Weight="1"/>
-    <Border ss:Position="Left" ss:LineStyle="Continuous" ss:Weight="1"/>
-    <Border ss:Position="Right" ss:LineStyle="Continuous" ss:Weight="1"/>
-    <Border ss:Position="Top" ss:LineStyle="Continuous" ss:Weight="1"/>
-   </Borders>
-  </Style>
-  <Style ss:ID="sBold">
-   <Font ss:FontName="Arial" ss:Size="10" ss:Bold="1"/>
-   <Borders>
-    <Border ss:Position="Bottom" ss:LineStyle="Continuous" ss:Weight="1"/>
-    <Border ss:Position="Left" ss:LineStyle="Continuous" ss:Weight="1"/>
-    <Border ss:Position="Right" ss:LineStyle="Continuous" ss:Weight="1"/>
-    <Border ss:Position="Top" ss:LineStyle="Continuous" ss:Weight="1"/>
-   </Borders>
-  </Style>
-  <Style ss:ID="sCenter">
-   <Alignment ss:Horizontal="Center" ss:Vertical="Center"/>
-   <Borders>
-    <Border ss:Position="Bottom" ss:LineStyle="Continuous" ss:Weight="1"/>
-    <Border ss:Position="Left" ss:LineStyle="Continuous" ss:Weight="1"/>
-    <Border ss:Position="Right" ss:LineStyle="Continuous" ss:Weight="1"/>
-    <Border ss:Position="Top" ss:LineStyle="Continuous" ss:Weight="1"/>
-   </Borders>
-  </Style>
-  <Style ss:ID="sNum">
-   <Alignment ss:Horizontal="Right" ss:Vertical="Center"/>
-   <Borders>
-    <Border ss:Position="Bottom" ss:LineStyle="Continuous" ss:Weight="1"/>
-    <Border ss:Position="Left" ss:LineStyle="Continuous" ss:Weight="1"/>
-    <Border ss:Position="Right" ss:LineStyle="Continuous" ss:Weight="1"/>
-    <Border ss:Position="Top" ss:LineStyle="Continuous" ss:Weight="1"/>
-   </Borders>
-  </Style>
-  <Style ss:ID="sPaid">
-   <Alignment ss:Horizontal="Center" ss:Vertical="Center"/>
-   <Font ss:FontName="Arial" ss:Size="9" ss:Bold="1" ss:Color="#166534"/>
-   <Interior ss:Color="#DCFCE7" ss:Pattern="Solid"/>
-   <Borders>
-    <Border ss:Position="Bottom" ss:LineStyle="Continuous" ss:Weight="1"/>
-    <Border ss:Position="Left" ss:LineStyle="Continuous" ss:Weight="1"/>
-    <Border ss:Position="Right" ss:LineStyle="Continuous" ss:Weight="1"/>
-    <Border ss:Position="Top" ss:LineStyle="Continuous" ss:Weight="1"/>
-   </Borders>
-  </Style>
-  <Style ss:ID="sUnpaid">
-   <Alignment ss:Horizontal="Center" ss:Vertical="Center"/>
-   <Font ss:FontName="Arial" ss:Size="9" ss:Color="#64748B"/>
-   <Borders>
-    <Border ss:Position="Bottom" ss:LineStyle="Continuous" ss:Weight="1"/>
-    <Border ss:Position="Left" ss:LineStyle="Continuous" ss:Weight="1"/>
-    <Border ss:Position="Right" ss:LineStyle="Continuous" ss:Weight="1"/>
-    <Border ss:Position="Top" ss:LineStyle="Continuous" ss:Weight="1"/>
-   </Borders>
-  </Style>
-  <Style ss:ID="sTotalLabel">
-   <Alignment ss:Horizontal="Right" ss:Vertical="Center"/>
-   <Font ss:FontName="Arial" ss:Size="10" ss:Bold="1" ss:Color="#0F2942"/>
-   <Interior ss:Color="#F1F5F9" ss:Pattern="Solid"/>
-   <Borders>
-    <Border ss:Position="Bottom" ss:LineStyle="Continuous" ss:Weight="1"/>
-    <Border ss:Position="Left" ss:LineStyle="Continuous" ss:Weight="1"/>
-    <Border ss:Position="Right" ss:LineStyle="Continuous" ss:Weight="1"/>
-    <Border ss:Position="Top" ss:LineStyle="Continuous" ss:Weight="1"/>
-   </Borders>
-  </Style>
-  <Style ss:ID="sTotalNum">
-   <Alignment ss:Horizontal="Right" ss:Vertical="Center"/>
-   <Font ss:FontName="Arial" ss:Size="10" ss:Bold="1" ss:Color="#0F2942"/>
-   <Interior ss:Color="#F1F5F9" ss:Pattern="Solid"/>
-   <Borders>
-    <Border ss:Position="Bottom" ss:LineStyle="Continuous" ss:Weight="1"/>
-    <Border ss:Position="Left" ss:LineStyle="Continuous" ss:Weight="1"/>
-    <Border ss:Position="Right" ss:LineStyle="Continuous" ss:Weight="1"/>
-    <Border ss:Position="Top" ss:LineStyle="Continuous" ss:Weight="1"/>
-   </Borders>
-  </Style>
- </Styles>
- ${worksheetsXml}
-</Workbook>`;
-
-    const blob = new Blob([workbookXml], { type: "application/vnd.ms-excel;charset=utf-8;" });
-    const url = URL.createObjectURL(blob);
-    const a = document.createElement("a");
-    a.href = url;
-    a.download = `Nakshatra_Academy_GradeWise_Fees_${year}.xls`;
-    a.click();
-    setTimeout(() => URL.revokeObjectURL(url), 1200);
-    showToast("Grade-Wise Excel Sheet downloaded!");
-  };
-
   window.exportGradeWiseCsv = function() {
     if (db.students.length === 0) {
       showToast("No admitted students to export yet.");
@@ -4410,16 +4385,15 @@
     students.forEach((s, i) => {
       let total = 0;
       const mVals = MONTH_SHORT.map((_, mIdx) => {
-        const rec = getFeeRecord(s.id, year, String(mIdx + 1).padStart(2, "0"));
-        if (rec) {
-          total += Number(rec.amount || 0);
-          return `Rs.${rec.amount} (${formatShortDate(rec.paidDate)})`;
-        }
+        const st = monthState(s, year, String(mIdx + 1).padStart(2, "0"));
+        total += st.paid;
+        if (st.status === "paid") return `Rs.${st.paid}`;
+        if (st.status === "partial") return `Rs.${st.paid} of ${st.due} (part)`;
         return "";
       });
       lines.push([
         i + 1, s.rollNo || "", s.name || "", s.className || "", s.fatherName || "",
-        s.phone || "", formatDateDisplay(s.admissionDate), s.monthlyFee || "",
+        s.phone || "", formatDateDisplay(s.admissionDate), feeDueFor(s, curYM()) || "",
         ...mVals, total
       ].map(csvEsc).join(","));
     });
@@ -4511,9 +4485,9 @@
     },
     fee_paid: {
       label: "Fees Paid Confirmation",
-      vars: ["name", "grade", "receipt_no", "month", "amount", "paid_date", "mode", "remarks"],
-      en: "*FEES PAID CONFIRMATION*\nDear Parent, tuition fees for *{name}* ({grade}) have been received.\nReceipt No: {receipt_no}\nMonth: *{month}*\nAmount Paid: *Rs. {amount}*\nPaid Date: *{paid_date}*\nPayment Mode: {mode}\nRemarks: {remarks}\nThank you for your timely payment!",
-      kn: "*ಶುಲ್ಕ ಪಾವತಿ ದೃಢೀಕರಣ*\nಆತ್ಮೀಯ ಪೋಷಕರೇ, *{name}* ({grade}) ಅವರ ಟ್ಯೂಷನ್ ಶುಲ್ಕವನ್ನು ಸ್ವೀಕರಿಸಲಾಗಿದೆ.\nರಸೀದಿ ಸಂಖ್ಯೆ: {receipt_no}\nತಿಂಗಳು: *{month}*\nಪಾವತಿಸಿದ ಮೊತ್ತ: *ರೂ. {amount}*\nಪಾವತಿ ದಿನಾಂಕ: *{paid_date}*\nಪಾವತಿ ವಿಧಾನ: {mode}\nಟಿಪ್ಪಣಿ: {remarks}\nಸಮಯಕ್ಕೆ ಸರಿಯಾಗಿ ಪಾವತಿಸಿದ್ದಕ್ಕೆ ಧನ್ಯವಾದಗಳು!"
+      vars: ["name", "grade", "receipt_no", "month", "amount", "paid_date", "mode", "remarks", "balance"],
+      en: "*FEES PAID CONFIRMATION*\nDear Parent, tuition fees for *{name}* ({grade}) have been received.\nReceipt No: {receipt_no}\nMonth: *{month}*\nAmount Paid: *Rs. {amount}*\nBalance still due for this month: *Rs. {balance}*\nPaid Date: *{paid_date}*\nPayment Mode: {mode}\nRemarks: {remarks}\nThank you for your timely payment!",
+      kn: "*ಶುಲ್ಕ ಪಾವತಿ ದೃಢೀಕರಣ*\nಆತ್ಮೀಯ ಪೋಷಕರೇ, *{name}* ({grade}) ಅವರ ಟ್ಯೂಷನ್ ಶುಲ್ಕವನ್ನು ಸ್ವೀಕರಿಸಲಾಗಿದೆ.\nರಸೀದಿ ಸಂಖ್ಯೆ: {receipt_no}\nತಿಂಗಳು: *{month}*\nಪಾವತಿಸಿದ ಮೊತ್ತ: *ರೂ. {amount}*\nಈ ತಿಂಗಳ ಬಾಕಿ ಮೊತ್ತ: *ರೂ. {balance}*\nಪಾವತಿ ದಿನಾಂಕ: *{paid_date}*\nಪಾವತಿ ವಿಧಾನ: {mode}\nಟಿಪ್ಪಣಿ: {remarks}\nಸಮಯಕ್ಕೆ ಸರಿಯಾಗಿ ಪಾವತಿಸಿದ್ದಕ್ಕೆ ಧನ್ಯವಾದಗಳು!"
     },
     fee_reminder: {
       label: "Fee Reminder (pending months)",
@@ -4545,6 +4519,12 @@
       en: "*MONTHLY PROGRESS REPORT — {month}*\nStudent: *{name}* ({grade})\n\n*Attendance:* {att_pct}% (Present {present}, Late {late}, Absent {absent})\n*Homework:* {hw_done} of {hw_total} completed\n*Tests this month:*\n{tests}\n*Fees:* {fee_status}\n\nTeacher's note: {note}\n\nFor any questions, simply reply to this message.",
       kn: "*ಮಾಸಿಕ ಪ್ರಗತಿ ವರದಿ — {month}*\nವಿದ್ಯಾರ್ಥಿ: *{name}* ({grade})\n\n*ಹಾಜರಾತಿ:* {att_pct}% (ಹಾಜರು {present}, ತಡ {late}, ಗೈರು {absent})\n*ಮನೆಕೆಲಸ:* {hw_total} ರಲ್ಲಿ {hw_done} ಪೂರ್ಣಗೊಂಡಿದೆ\n*ಈ ತಿಂಗಳ ಪರೀಕ್ಷೆಗಳು:*\n{tests}\n*ಶುಲ್ಕ:* {fee_status}\n\nಶಿಕ್ಷಕರ ಟಿಪ್ಪಣಿ: {note}\n\nಯಾವುದೇ ಪ್ರಶ್ನೆಗಳಿದ್ದರೆ ಈ ಸಂದೇಶಕ್ಕೆ ಉತ್ತರಿಸಿ."
     },
+    exam_reminder: {
+      label: "Test / Exam Reminder",
+      vars: ["name", "grade", "test", "subject", "date", "time", "portion", "max"],
+      en: "*TEST REMINDER*\nDear Parent, *{name}* ({grade}) has an upcoming test.\nTest: *{test}*\nSubject: {subject}\nDate: *{date}*\nTime: {time}\nMaximum marks: {max}\nPortion: {portion}\nPlease make sure your ward revises well and comes on time.",
+      kn: "*ಪರೀಕ್ಷೆಯ ಜ್ಞಾಪನೆ*\nಆತ್ಮೀಯ ಪೋಷಕರೇ, *{name}* ({grade}) ಅವರಿಗೆ ಮುಂಬರುವ ಪರೀಕ್ಷೆ ಇದೆ.\nಪರೀಕ್ಷೆ: *{test}*\nವಿಷಯ: {subject}\nದಿನಾಂಕ: *{date}*\nಸಮಯ: {time}\nಗರಿಷ್ಠ ಅಂಕಗಳು: {max}\nಪಠ್ಯಭಾಗ: {portion}\nದಯವಿಟ್ಟು ನಿಮ್ಮ ಮಗು ಚೆನ್ನಾಗಿ ಪುನರಾವರ್ತನೆ ಮಾಡಿ ಸಮಯಕ್ಕೆ ಸರಿಯಾಗಿ ಬರುವಂತೆ ನೋಡಿಕೊಳ್ಳಿ."
+    },
     birthday: {
       label: "Birthday Wish",
       vars: ["name", "name_upper", "wish"],
@@ -4573,6 +4553,7 @@
     subject: "Mathematics", cw: "Chapter 4 — Linear equations, Ex 4.1", hw: "Ex 4.2 Q1–10", status: "Assigned (Pending)",
     test: "Unit Test 2", marks: 46, max: 50, grade_letter: "A+", lines: "1. Unit Test 1 (Maths): *42/50* (84%)\n2. Unit Test 2 (Maths): *46/50* (92%)",
     total: 88, att_pct: 91, hw_done: 18, hw_total: 20, tests: "• Unit Test 2 (Maths): 46/50 (92%)", fee_status: "Paid for December ✓",
+    portion: "Chapters 4 & 5", time: "10:00 AM", balance: "",
     roll: "NA-001", adm_date: "10 Jun 2026", father: "Santosh Kulkarni", mother: "Sunita Kulkarni", wish: "Wishing you a wonderful year ahead!",
     academy: "NAKSHATRA ACADEMY", address: "Bhavasar Nagar, Vijaypur", phone: "9986445966"
   };
@@ -4704,20 +4685,29 @@
       const leftYM = s.leftDate.slice(0, 7);
       if (leftYM < end) end = leftYM;
     }
-    let start = /^\d{4}-\d{2}/.test(s.admissionDate || "") ? s.admissionDate.slice(0, 7) : uptoYM.slice(0, 4) + "-01";
+    let start = uptoYM.slice(0, 4) + "-01";
+    if (/^\d{4}-\d{2}-\d{2}/.test(s.admissionDate || "")) {
+      start = s.admissionDate.slice(0, 7);
+      const startDay = Number(db.settings.feeStartDay) || 20;
+      if (parseInt(s.admissionDate.slice(8, 10), 10) > startDay) start = ymAdd(start, 1);   // joined late in the month
+    }
     const floor = ymAdd(uptoYM, -23);
     if (start < floor) start = floor;
     const noFee = db.settings.noFeeMonths || [];
     const out = [];
     for (let ym = start; ym <= end; ym = ymAdd(ym, 1)) {
       const y = ym.slice(0, 4), m = ym.slice(5, 7);
-      if (noFee.includes(m)) continue;
-      if (!getFeeRecord(s.id, y, m)) out.push({ year: y, month: m });
+      if (noFee.includes(m) || inBreak(s, ym)) continue;
+      const st = monthState(s, y, m);
+      if (st.status === "paid") continue;
+      out.push({ year: y, month: m, due: st.status === "partial" ? st.balance : st.due, partial: st.status === "partial" });
     }
     return out;
   }
 
-  function overdueAmount(s, list) { return (Number(s.monthlyFee) || 0) * list.length; }
+  function overdueAmount(s, list) {
+    return list.reduce((t, o) => t + (o.due !== undefined ? Number(o.due) || 0 : feeDueFor(s, `${o.year}-${o.month}`)), 0);
+  }
 
   /* ==================== IMAGE HELPERS (canvas) ==================== */
   const CANVAS_FONT = '-apple-system, "Segoe UI", Roboto, "Noto Sans", Arial, sans-serif';
@@ -4806,11 +4796,21 @@
   }
 
   /* ==================== FEE RECEIPT IMAGE ==================== */
+  // Next number = highest receipt number ever seen + 1 (safe after restoring an older backup).
+  function nextReceiptNo() {
+    if (!db.meta) db.meta = {};
+    let max = Number(db.meta.receiptSeq) || 0;
+    (db.fees || []).forEach(f => {
+      const m = /(\d+)\s*$/.exec(f.receiptNo || "");
+      if (m) max = Math.max(max, parseInt(m[1], 10));
+    });
+    db.meta.receiptSeq = max + 1;
+    return "NA-R" + String(db.meta.receiptSeq).padStart(4, "0");
+  }
+
   function ensureReceiptNo(rec) {
     if (!rec.receiptNo) {
-      if (!db.meta) db.meta = {};
-      db.meta.receiptSeq = (Number(db.meta.receiptSeq) || 0) + 1;
-      rec.receiptNo = "NA-R" + String(db.meta.receiptSeq).padStart(4, "0");
+      rec.receiptNo = nextReceiptNo();
       saveDB();
     }
     return rec.receiptNo;
@@ -4842,9 +4842,14 @@
       ["Student Name", s.name],
       ["Grade / Roll No", `${s.className || "—"} / ${s.rollNo || "—"}`],
       ["Father's Name", s.fatherName || "—"],
-      ["Fee For", `${monthCodeToName(rec.month)} ${rec.year}`],
+      ["Fee For", groupMonthText(receiptGroup(rec), "en") + (receiptGroup(rec).length > 1 ? ` (${receiptGroup(rec).length} months)` : "")],
       ["Payment Mode", rec.mode || "Cash"]
     ];
+    const rcptTotal = receiptGroup(rec).reduce((t, f) => t + (Number(f.amount) || 0), 0);
+    if (receiptGroup(rec).length === 1) {
+      const mst = monthState(s, rec.year, rec.month);
+      if (mst.status === "partial") rows.push(["Balance Due", `₹${mst.balance.toLocaleString("en-IN")} (₹${mst.paid.toLocaleString("en-IN")} of ₹${mst.due.toLocaleString("en-IN")} paid)`]);
+    }
     if (rec.remarks) rows.push(["Remarks", rec.remarks]);
 
     let y = 400;
@@ -4872,9 +4877,9 @@
     ctx.fillText("AMOUNT RECEIVED", 80, y + 48);
     ctx.fillStyle = "#0f2942";
     setFont(ctx, 72, 900);
-    ctx.fillText(`₹ ${Number(rec.amount).toLocaleString("en-IN")}`, 80, y + 125);
+    ctx.fillText(`₹ ${rcptTotal.toLocaleString("en-IN")}`, 80, y + 125);
     ctx.fillStyle = "#334155";
-    const words = `Rupees ${numToWordsIN(rec.amount)} Only`;
+    const words = `Rupees ${numToWordsIN(rcptTotal)} Only`;
     fitText(ctx, words, W - 360, 22, 600);
     ctx.fillText(words, 80, y + 165);
 
@@ -5004,7 +5009,7 @@
   };
 
   /* ==================== MONTHLY PARENT REPORT ==================== */
-  const parentReportSent = new Set();   // "studentId|ym"
+  const parentReportSent = new PSet("report");   // "studentId|ym"
 
   function getParentReportData(s, ym) {
     const att = getMonthlyAttendance(s.id, ym);
@@ -5511,6 +5516,454 @@
   }
 
 
+  /* ==================== FEE MODEL: partial payments, fee history, breaks ==================== */
+  function curYM() { return todayISO().slice(0, 7); }
+
+  // Monthly fee that applied in month `ym` (uses fee history when the fee was changed).
+  function feeDueFor(s, ym) {
+    const h = Array.isArray(s.feeHistory) ? s.feeHistory.slice().sort((a, b) => a.from.localeCompare(b.from)) : [];
+    if (h.length) {
+      let amt = h[0].amount;
+      h.forEach(e => { if (e.from <= ym) amt = e.amount; });
+      return Number(amt) || 0;
+    }
+    return Number(s.monthlyFee) || 0;
+  }
+
+  function monthPayments(studentId, year, monthCode) {
+    const m = String(monthCode).padStart(2, "0");
+    return (db.fees || []).filter(f => f.studentId === studentId && String(f.year) === String(year) && String(f.month).padStart(2, "0") === m);
+  }
+
+  function monthPaid(studentId, year, monthCode) {
+    return monthPayments(studentId, year, monthCode).reduce((t, f) => t + (Number(f.amount) || 0), 0);
+  }
+
+  // { paid, due, balance, status: "paid" | "partial" | "unpaid" }
+  function monthState(s, year, monthCode) {
+    const paid = monthPaid(s.id, year, monthCode);
+    const due = feeDueFor(s, `${year}-${String(monthCode).padStart(2, "0")}`);
+    let status = "unpaid";
+    if (paid > 0) status = (due && paid < due) ? "partial" : "paid";
+    return { paid, due, balance: Math.max(0, due - paid), status };
+  }
+
+  function inBreak(s, ym) {
+    return (s.breaks || []).some(b => b.from && ym >= b.from && (!b.to || ym <= b.to));
+  }
+
+  function nextRollNo() {
+    let max = 0;
+    db.students.forEach(s => {
+      const m = /(\d+)\s*$/.exec(s.rollNo || "");
+      if (m) max = Math.max(max, parseInt(m[1], 10));
+    });
+    return "NA-" + String((max || db.students.length) + 1).padStart(3, "0");
+  }
+
+  // All records paid together share one receipt number.
+  function receiptGroup(rec) {
+    if (!rec.receiptNo) return [rec];
+    return (db.fees || []).filter(f => f.receiptNo === rec.receiptNo && f.studentId === rec.studentId)
+      .sort((a, b) => `${a.year}-${a.month}`.localeCompare(`${b.year}-${b.month}`));
+  }
+
+  function groupMonthText(group, lang) {
+    const L = lang === "en" ? MSG_LBL.en : LBL();
+    const first = group[0], last = group[group.length - 1];
+    if (group.length === 1) return `${L.months[parseInt(first.month, 10) - 1]} ${first.year}`;
+    return `${L.monthsShort[parseInt(first.month, 10) - 1]} ${first.year} – ${L.monthsShort[parseInt(last.month, 10) - 1]} ${last.year}`;
+  }
+
+  /* ==================== BATCHES / TIMINGS ==================== */
+  function getBatches() { return Array.isArray(db.settings.batches) ? db.settings.batches : []; }
+  function batchName(id) {
+    const b = getBatches().find(x => x.id === id);
+    return b ? b.name + (b.time ? ` (${b.time})` : "") : "";
+  }
+  function batchOptions(allLabel) {
+    return `<option value="ALL">${allLabel}</option>` + getBatches().map(b => `<option value="${b.id}">${esc(b.name)}${b.time ? " — " + esc(b.time) : ""}</option>`).join("");
+  }
+  function fillBatchSelect(id, allLabel) {
+    const el = document.getElementById(id);
+    if (!el) return "ALL";
+    const prev = el.value || "ALL";
+    el.innerHTML = batchOptions(allLabel);
+    el.value = getBatches().some(b => b.id === prev) ? prev : "ALL";
+    const field = el.closest(".field");
+    if (field) field.style.display = getBatches().length ? "" : "none";
+    return el.value;
+  }
+  function matchesBatch(s, batch) { return !batch || batch === "ALL" || s.batchId === batch; }
+
+  function renderBatchSettings() {
+    const box = document.getElementById("set-batches-list");
+    const list = getBatches();
+    box.innerHTML = list.length
+      ? list.map(b => {
+          const n = db.students.filter(s => s.batchId === b.id && isActive(s)).length;
+          return `<div class="list-row"><div class="list-row-main"><div class="list-row-name">${esc(b.name)}</div><div class="list-row-sub">${esc(b.time || "No time set")} &bull; ${n} student(s)</div></div>
+            <div class="btn-row"><button type="button" class="btn btn-red btn-sm" onclick="deleteBatch('${b.id}')">Delete</button></div></div>`;
+        }).join("")
+      : `<div class="list-row-sub" style="margin-bottom:6px;">No batches yet. Add one below, e.g. &ldquo;Grade 10 Morning&rdquo; &mdash; &ldquo;7:00–8:00 AM&rdquo;.</div>`;
+  }
+
+  window.addBatch = function() {
+    const name = document.getElementById("set-batch-name").value.trim();
+    const time = document.getElementById("set-batch-time").value.trim();
+    if (!name) { showToast("Enter a batch name."); return; }
+    if (!Array.isArray(db.settings.batches)) db.settings.batches = [];
+    db.settings.batches.push({ id: uid("bat"), name, time });
+    document.getElementById("set-batch-name").value = "";
+    document.getElementById("set-batch-time").value = "";
+    saveDB();
+    renderBatchSettings();
+    fillAdmissionBatchSelect();
+    showToast(`Batch "${name}" added.`);
+  };
+
+  window.deleteBatch = function(id) {
+    const b = getBatches().find(x => x.id === id);
+    if (!b || !confirm(`Delete batch "${b.name}"? Students in it will have no batch.`)) return;
+    db.settings.batches = getBatches().filter(x => x.id !== id);
+    db.students.forEach(s => { if (s.batchId === id) delete s.batchId; });
+    db.exams.forEach(ex => { if (ex.batchId === id) ex.batchId = "ALL"; });
+    saveDB();
+    renderBatchSettings();
+    fillAdmissionBatchSelect();
+  };
+
+  function fillAdmissionBatchSelect() {
+    const el = document.getElementById("adm-batch");
+    const prev = el.value;
+    el.innerHTML = `<option value="">— No batch —</option>` + getBatches().map(b => `<option value="${b.id}">${esc(b.name)}${b.time ? " — " + esc(b.time) : ""}</option>`).join("");
+    el.value = getBatches().some(b => b.id === prev) ? prev : "";
+    el.closest(".field").style.display = getBatches().length ? "" : "none";
+  }
+
+  /* ==================== EXAM SCHEDULE ==================== */
+  const examSent = new PSet("exam");
+
+  function examStudents(ex) {
+    return activeStudents().filter(s => (ex.grade === "ALL" || s.className === ex.grade) && matchesBatch(s, ex.batchId));
+  }
+
+  function examWhen(ex) {
+    const d = new Date(ex.date + "T00:00:00");
+    const day = isNaN(d) ? ex.date : d.toLocaleDateString("en-IN", { weekday: "short", day: "numeric", month: "short", year: "numeric" });
+    return day + (ex.time ? ` • ${ex.time}` : "");
+  }
+
+  function renderExamForm() {
+    const gSel = document.getElementById("ex-grade");
+    const prev = gSel.value || "ALL";
+    const grades = getUniqueClasses();
+    gSel.innerHTML = `<option value="ALL">All Grades</option>` + grades.map(g => `<option value="${esc(g)}">${esc(g)}</option>`).join("");
+    gSel.value = grades.includes(prev) ? prev : "ALL";
+    fillBatchSelect("ex-batch", "All Batches");
+    if (!document.getElementById("ex-date").value) document.getElementById("ex-date").value = todayISO();
+  }
+
+  window.saveExam = function(e) {
+    e.preventDefault();
+    const ex = {
+      id: uid("exam"),
+      title: document.getElementById("ex-title").value.trim(),
+      subject: document.getElementById("ex-subject").value.trim(),
+      date: document.getElementById("ex-date").value,
+      time: document.getElementById("ex-time").value.trim(),
+      grade: document.getElementById("ex-grade").value || "ALL",
+      batchId: document.getElementById("ex-batch").value || "ALL",
+      max: Number(document.getElementById("ex-max").value) || "",
+      portion: document.getElementById("ex-portion").value.trim()
+    };
+    if (!ex.title || !ex.date) { showToast("Enter test name and date."); return; }
+    db.exams.push(ex);
+    saveDB();
+    document.getElementById("exam-form").reset();
+    renderExamForm();
+    renderExamList();
+    showToast(`Test "${ex.title}" scheduled for ${formatDateDisplay(ex.date)}.`);
+  };
+
+  window.deleteExam = function(id) {
+    const ex = db.exams.find(x => x.id === id);
+    if (!ex || !confirm(`Delete test "${ex.title}" on ${formatDateDisplay(ex.date)}?`)) return;
+    db.exams = db.exams.filter(x => x.id !== id);
+    saveDB();
+    renderExamList();
+  };
+
+  function examRow(ex, past) {
+    const studs = examStudents(ex);
+    const sent = studs.filter(s => examSent.has(`${ex.id}|${s.id}`)).length;
+    const who = `${ex.grade === "ALL" ? "All grades" : esc(ex.grade)}${ex.batchId && ex.batchId !== "ALL" ? " &bull; " + esc(batchName(ex.batchId)) : ""}`;
+    return `
+      <div class="list-row">
+        <div class="list-row-main">
+          <div class="list-row-name">${esc(ex.title)}${ex.subject ? ` <span class="badge badge-aqua">${esc(ex.subject)}</span>` : ""}</div>
+          <div class="list-row-sub">${esc(examWhen(ex))} &bull; ${who} &bull; ${studs.length} student(s)${ex.max ? ` &bull; Max ${ex.max}` : ""}</div>
+          ${ex.portion ? `<div class="list-row-sub">Portion: ${esc(ex.portion)}</div>` : ""}
+        </div>
+        <div class="btn-row">
+          ${past ? "" : `<button type="button" class="btn btn-wa btn-sm" ${sent >= studs.length ? "disabled" : ""} onclick="sendNextExamReminder('${ex.id}')">${sent >= studs.length ? `Reminded (${sent}/${studs.length})` : `Remind Next (${sent}/${studs.length})`}</button>`}
+          <button type="button" class="btn btn-outline btn-sm" onclick="enterExamMarks('${ex.id}')">Enter Marks</button>
+          <button type="button" class="btn btn-red btn-sm" onclick="deleteExam('${ex.id}')">Delete</button>
+        </div>
+      </div>`;
+  }
+
+  function renderExamList() {
+    const t = todayISO();
+    const upcoming = db.exams.filter(x => x.date >= t).sort((a, b) => (a.date + a.time).localeCompare(b.date + b.time));
+    const past = db.exams.filter(x => x.date < t).sort((a, b) => b.date.localeCompare(a.date));
+    document.getElementById("exam-upcoming").innerHTML = upcoming.length
+      ? upcoming.map(ex => examRow(ex, false)).join("")
+      : `<div class="empty-state">No upcoming tests. Add one above.</div>`;
+    const pastBox = document.getElementById("exam-past");
+    pastBox.style.display = past.length ? "" : "none";
+    pastBox.innerHTML = past.length
+      ? `<details><summary style="cursor:pointer;font-weight:800;color:var(--navy);font-size:13px;margin:6px 0;">Past tests (${past.length})</summary>${past.slice(0, 30).map(ex => examRow(ex, true)).join("")}</details>`
+      : "";
+  }
+
+  function buildExamReminder(s, ex) {
+    return buildMsg("exam_reminder", {
+      name: s.name, grade: s.className, test: ex.title, subject: ex.subject || "",
+      date: msgDate(ex.date), time: ex.time || "", portion: ex.portion || "", max: ex.max || ""
+    });
+  }
+
+  window.sendNextExamReminder = function(examId) {
+    const ex = db.exams.find(x => x.id === examId);
+    if (!ex) return;
+    const next = examStudents(ex).find(s => !examSent.has(`${ex.id}|${s.id}`));
+    if (!next) { showToast("All parents reminded for this test."); return; }
+    if (!openWhatsApp(next.phone, buildExamReminder(next, ex))) {
+      showToast(`Skipped ${next.name} — WhatsApp number missing or invalid.`);
+    }
+    examSent.add(`${ex.id}|${next.id}`);
+    renderExamList();
+  };
+
+  window.enterExamMarks = function(examId) {
+    const ex = db.exams.find(x => x.id === examId);
+    if (!ex) return;
+    switchTab("marks");
+    document.getElementById("mk-test").value = ex.title;
+    document.getElementById("mk-subject").value = ex.subject || "";
+    document.getElementById("mk-date").value = ex.date;
+    if (ex.max) document.getElementById("mk-max").value = ex.max;
+    const first = examStudents(ex)[0];
+    if (first) { document.getElementById("mk-student").value = first.id; renderStudentMarksheet(); }
+    document.getElementById("marks-entry-card").scrollIntoView({ behavior: "smooth", block: "start" });
+    showToast("Test details filled in. Pick each student and enter marks.");
+  };
+
+  function upcomingExamsHtml(days) {
+    const t = todayISO();
+    const end = new Date(); end.setDate(end.getDate() + days);
+    const endISO = `${end.getFullYear()}-${String(end.getMonth() + 1).padStart(2, "0")}-${String(end.getDate()).padStart(2, "0")}`;
+    const list = db.exams.filter(x => x.date >= t && x.date <= endISO).sort((a, b) => a.date.localeCompare(b.date));
+    if (!list.length) return "";
+    return `<strong>&#128221; Tests in the next ${days} days:</strong>` + list.map(ex => `
+      <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-top:6px;">
+        <span>${esc(examWhen(ex))} &mdash; ${esc(ex.title)}${ex.subject ? " (" + esc(ex.subject) + ")" : ""} &bull; ${ex.grade === "ALL" ? "All grades" : esc(ex.grade)}</span>
+        <button class="btn btn-wa btn-sm" onclick="switchTab('marks')">Remind Parents</button>
+      </div>`).join("");
+  }
+
+  /* ==================== MULTI-TAB SYNC ==================== */
+  const TAB_ID = uid("tab");
+  let syncChannel = null;
+  try { syncChannel = new BroadcastChannel("nakshatra_sync"); } catch (e) { syncChannel = null; }
+
+  function announceSave() {
+    if (syncChannel) { try { syncChannel.postMessage({ tab: TAB_ID, savedAt: db.meta && db.meta.savedAt }); } catch (e) {} }
+  }
+
+  let refreshing = false;
+  async function refreshFromStorage() {
+    if (refreshing || !storageReady) return;
+    refreshing = true;
+    try {
+      const raw = await idbGet(STORAGE_KEY);
+      if (raw) {
+        const fresh = migrateDB(JSON.parse(raw));
+        if (fresh && (fresh.meta.savedAt || 0) > ((db.meta && db.meta.savedAt) || 0)) {
+          db = fresh;
+          renderHeader();
+          updateBackupBanner();
+          const a = document.querySelector(".section.active");
+          switchTab(a ? a.id.replace("sec-", "") : "students", true);
+          showToast("Updated with changes made in another window.");
+        }
+      }
+    } catch (e) { console.warn("Sync refresh failed:", e); }
+    refreshing = false;
+  }
+
+  if (syncChannel) syncChannel.onmessage = ev => { if (ev.data && ev.data.tab !== TAB_ID) refreshFromStorage(); };
+  window.addEventListener("storage", ev => { if (ev.key === STORAGE_KEY) refreshFromStorage(); });
+  document.addEventListener("visibilitychange", () => { if (!document.hidden) refreshFromStorage(); });
+
+  /* ==================== REAL .XLSX EXPORT (no Excel warning) ==================== */
+  const CRC_TABLE = (() => {
+    const t = new Uint32Array(256);
+    for (let n = 0; n < 256; n++) {
+      let c = n;
+      for (let k = 0; k < 8; k++) c = c & 1 ? 0xEDB88320 ^ (c >>> 1) : c >>> 1;
+      t[n] = c >>> 0;
+    }
+    return t;
+  })();
+  function crc32(bytes) {
+    let c = 0xFFFFFFFF;
+    for (let i = 0; i < bytes.length; i++) c = CRC_TABLE[(c ^ bytes[i]) & 0xFF] ^ (c >>> 8);
+    return (c ^ 0xFFFFFFFF) >>> 0;
+  }
+
+  // Minimal ZIP writer (stored, no compression) — enough for an .xlsx package.
+  function zipStore(files) {
+    const enc = new TextEncoder();
+    const parts = [], central = [];
+    let offset = 0;
+    files.forEach(f => {
+      const name = enc.encode(f.name);
+      const data = typeof f.data === "string" ? enc.encode(f.data) : f.data;
+      const crc = crc32(data);
+      const lh = new DataView(new ArrayBuffer(30));
+      lh.setUint32(0, 0x04034b50, true); lh.setUint16(4, 20, true); lh.setUint16(6, 0x0800, true);
+      lh.setUint16(8, 0, true); lh.setUint16(10, 0, true); lh.setUint16(12, 0x21, true);
+      lh.setUint32(14, crc, true); lh.setUint32(18, data.length, true); lh.setUint32(22, data.length, true);
+      lh.setUint16(26, name.length, true); lh.setUint16(28, 0, true);
+      parts.push(new Uint8Array(lh.buffer), name, data);
+      const ch = new DataView(new ArrayBuffer(46));
+      ch.setUint32(0, 0x02014b50, true); ch.setUint16(4, 20, true); ch.setUint16(6, 20, true); ch.setUint16(8, 0x0800, true);
+      ch.setUint16(10, 0, true); ch.setUint16(12, 0, true); ch.setUint16(14, 0x21, true);
+      ch.setUint32(16, crc, true); ch.setUint32(20, data.length, true); ch.setUint32(24, data.length, true);
+      ch.setUint16(28, name.length, true); ch.setUint16(30, 0, true); ch.setUint16(32, 0, true);
+      ch.setUint16(34, 0, true); ch.setUint16(36, 0, true); ch.setUint32(38, 0, true); ch.setUint32(42, offset, true);
+      central.push(new Uint8Array(ch.buffer), name);
+      offset += 30 + name.length + data.length;
+    });
+    const cdSize = central.reduce((t, a) => t + a.length, 0);
+    const end = new DataView(new ArrayBuffer(22));
+    end.setUint32(0, 0x06054b50, true); end.setUint16(8, files.length, true); end.setUint16(10, files.length, true);
+    end.setUint32(12, cdSize, true); end.setUint32(16, offset, true);
+    return new Blob([...parts, ...central, new Uint8Array(end.buffer)], { type: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" });
+  }
+
+  function colLetter(n) {   // 0 -> A
+    let s = "";
+    n++;
+    while (n > 0) { const m = (n - 1) % 26; s = String.fromCharCode(65 + m) + s; n = Math.floor((n - 1) / 26); }
+    return s;
+  }
+
+  // sheets: [{ name, cols: [widths], rows: [[{ v, s }]], merges: ["A1:U1"] }]
+  // styles: 0 normal, 1 title, 2 header, 3 cell, 4 paid, 5 partial, 6 total, 7 bold cell
+  function buildXlsx(sheets) {
+    const x = xmlEsc;
+    const sheetXml = sh => {
+      const rows = sh.rows.map((r, ri) => `<row r="${ri + 1}">` + r.map((c, ci) => {
+        if (c === null || c === undefined) return "";
+        const ref = colLetter(ci) + (ri + 1);
+        const st = c.s ? ` s="${c.s}"` : "";
+        if (typeof c.v === "number" && isFinite(c.v)) return `<c r="${ref}"${st}><v>${c.v}</v></c>`;
+        return `<c r="${ref}"${st} t="inlineStr"><is><t xml:space="preserve">${x(c.v)}</t></is></c>`;
+      }).join("") + `</row>`).join("");
+      const cols = sh.cols ? `<cols>${sh.cols.map((w, i) => `<col min="${i + 1}" max="${i + 1}" width="${w}" customWidth="1"/>`).join("")}</cols>` : "";
+      const merges = sh.merges && sh.merges.length ? `<mergeCells count="${sh.merges.length}">${sh.merges.map(m => `<mergeCell ref="${m}"/>`).join("")}</mergeCells>` : "";
+      return `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><sheetViews><sheetView workbookViewId="0"><pane ySplit="2" topLeftCell="A3" activePane="bottomLeft" state="frozen"/></sheetView></sheetViews>${cols}<sheetData>${rows}</sheetData>${merges}</worksheet>`;
+    };
+    const border = `<border><left style="thin"><color rgb="FF94A3B8"/></left><right style="thin"><color rgb="FF94A3B8"/></right><top style="thin"><color rgb="FF94A3B8"/></top><bottom style="thin"><color rgb="FF94A3B8"/></bottom><diagonal/></border>`;
+    const styles = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><styleSheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main">
+<fonts count="5"><font><sz val="10"/><name val="Arial"/></font><font><b/><sz val="12"/><color rgb="FFFFFFFF"/><name val="Arial"/></font><font><b/><sz val="10"/><color rgb="FF0F2942"/><name val="Arial"/></font><font><b/><sz val="9"/><color rgb="FF166534"/><name val="Arial"/></font><font><b/><sz val="9"/><color rgb="FF92400E"/><name val="Arial"/></font></fonts>
+<fills count="7"><fill><patternFill patternType="none"/></fill><fill><patternFill patternType="gray125"/></fill><fill><patternFill patternType="solid"><fgColor rgb="FF0F2942"/></patternFill></fill><fill><patternFill patternType="solid"><fgColor rgb="FFE2E8F0"/></patternFill></fill><fill><patternFill patternType="solid"><fgColor rgb="FFDCFCE7"/></patternFill></fill><fill><patternFill patternType="solid"><fgColor rgb="FFFEF3C7"/></patternFill></fill><fill><patternFill patternType="solid"><fgColor rgb="FFF1F5F9"/></patternFill></fill></fills>
+<borders count="2"><border><left/><right/><top/><bottom/><diagonal/></border>${border}</borders>
+<cellStyleXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/></cellStyleXfs>
+<cellXfs count="8"><xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0"/>
+<xf numFmtId="0" fontId="1" fillId="2" borderId="0" xfId="0" applyFont="1" applyFill="1" applyAlignment="1"><alignment horizontal="center" vertical="center"/></xf>
+<xf numFmtId="0" fontId="2" fillId="3" borderId="1" xfId="0" applyFont="1" applyFill="1" applyBorder="1" applyAlignment="1"><alignment horizontal="center" vertical="center" wrapText="1"/></xf>
+<xf numFmtId="0" fontId="0" fillId="0" borderId="1" xfId="0" applyBorder="1"/>
+<xf numFmtId="0" fontId="3" fillId="4" borderId="1" xfId="0" applyFont="1" applyFill="1" applyBorder="1" applyAlignment="1"><alignment horizontal="center"/></xf>
+<xf numFmtId="0" fontId="4" fillId="5" borderId="1" xfId="0" applyFont="1" applyFill="1" applyBorder="1" applyAlignment="1"><alignment horizontal="center"/></xf>
+<xf numFmtId="3" fontId="2" fillId="6" borderId="1" xfId="0" applyNumberFormat="1" applyFont="1" applyFill="1" applyBorder="1"/>
+<xf numFmtId="0" fontId="2" fillId="0" borderId="1" xfId="0" applyFont="1" applyBorder="1"/></cellXfs>
+<cellStyles count="1"><cellStyle name="Normal" xfId="0" builtinId="0"/></cellStyles></styleSheet>`;
+    const files = [
+      { name: "[Content_Types].xml", data: `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/><Override PartName="/xl/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.styles+xml"/>${sheets.map((_, i) => `<Override PartName="/xl/worksheets/sheet${i + 1}.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/>`).join("")}</Types>` },
+      { name: "_rels/.rels", data: `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="xl/workbook.xml"/></Relationships>` },
+      { name: "xl/workbook.xml", data: `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><workbook xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"><sheets>${sheets.map((sh, i) => `<sheet name="${x(sh.name)}" sheetId="${i + 1}" r:id="rId${i + 1}"/>`).join("")}</sheets></workbook>` },
+      { name: "xl/_rels/workbook.xml.rels", data: `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">${sheets.map((_, i) => `<Relationship Id="rId${i + 1}" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet${i + 1}.xml"/>`).join("")}<Relationship Id="rId${sheets.length + 1}" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" Target="styles.xml"/></Relationships>` },
+      { name: "xl/styles.xml", data: styles }
+    ];
+    sheets.forEach((sh, i) => files.push({ name: `xl/worksheets/sheet${i + 1}.xml`, data: sheetXml(sh) }));
+    return zipStore(files);
+  }
+
+  function feeSheet(sheetName, titleLine, studentsList, year) {
+    const headers = ["Sr.No", "Roll No", "Student Name", "Grade", "Batch", "Father Name", "Parent WhatsApp", "Admission Date", "Monthly Fee (Rs)",
+      ...MONTH_SHORT, `Total Paid (${year})`, "Pending (Rs)"];
+    const rows = [[{ v: titleLine, s: 1 }], headers.map(h => ({ v: h, s: 2 }))];
+    let grand = 0, grandPending = 0;
+    const nowYM = curYM();
+    const uptoYM = String(year) === nowYM.slice(0, 4) ? nowYM : (String(year) < nowYM.slice(0, 4) ? `${year}-12` : null);
+    studentsList.forEach((s, i) => {
+      let tot = 0;
+      const mCells = MONTH_SHORT.map((_, mi) => {
+        const st = monthState(s, year, String(mi + 1).padStart(2, "0"));
+        tot += st.paid;
+        if (st.status === "paid") return { v: st.paid, s: 4 };
+        if (st.status === "partial") return { v: `${st.paid} of ${st.due}`, s: 5 };
+        return { v: "-", s: 3 };
+      });
+      const od = uptoYM ? getOverdueMonths(s, uptoYM).filter(o => String(o.year) === String(year)) : [];
+      const pend = overdueAmount(s, od);
+      grand += tot; grandPending += pend;
+      rows.push([
+        { v: i + 1, s: 3 }, { v: s.rollNo || "", s: 3 }, { v: s.name || "", s: 7 }, { v: s.className || "", s: 3 },
+        { v: batchName(s.batchId) || "", s: 3 }, { v: s.fatherName || "", s: 3 }, { v: s.phone || "", s: 3 },
+        { v: formatDateDisplay(s.admissionDate), s: 3 }, { v: feeDueFor(s, nowYM) || "-", s: 3 },
+        ...mCells, { v: tot, s: 6 }, { v: pend, s: 6 }
+      ]);
+    });
+    const totalRow = new Array(headers.length).fill(null);
+    totalRow[0] = { v: `TOTAL (${year})`, s: 6 };
+    totalRow[headers.length - 2] = { v: grand, s: 6 };
+    totalRow[headers.length - 1] = { v: grandPending, s: 6 };
+    rows.push(totalRow);
+    return {
+      name: sheetName,
+      cols: [6, 9, 22, 11, 16, 18, 14, 13, 11, ...new Array(12).fill(11), 13, 12],
+      rows,
+      merges: [`A1:${colLetter(headers.length - 1)}1`, `A${rows.length}:${colLetter(headers.length - 3)}${rows.length}`]
+    };
+  }
+
+  window.exportGradeWiseExcel = function() {
+    if (db.students.length === 0) { showToast("No admitted students to export yet."); return; }
+    const year = String(document.getElementById("fees-view-year").value || todayISO().slice(0, 4));
+    const groups = getGradesGroupedStudents("ALL", year);
+    const used = new Set();
+    const sheets = [feeSheet(sanitizeSheetName("All Students", used),
+      `${db.settings.academyName} — Monthly Fees Register ${year} — ${db.settings.address}`,
+      groups.reduce((a, g) => a.concat(g.students), []), year)];
+    groups.forEach(g => sheets.push(feeSheet(sanitizeSheetName(g.grade, used), `${db.settings.academyName} — ${g.grade} — Fees ${year}`, g.students, year)));
+    const blob = buildXlsx(sheets);
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = `Nakshatra_Academy_Fees_${year}.xlsx`;
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 1500);
+    showToast("Excel file (.xlsx) downloaded!");
+  };
+
+
   /* ==================== INITIALIZE APP ==================== */
   function renderAll() {
     renderHeader();
@@ -5545,6 +5998,10 @@
     closeMoreMenu();
     if (where === "add") openNewStudentForm();
     else if (where === "settings") openSettingsModal();
+    else if (where === "exams") {
+      switchTab("marks");
+      setTimeout(() => document.getElementById("exam-card").scrollIntoView({ behavior: "smooth", block: "start" }), 50);
+    }
     else if (where === "reports") {
       switchTab("students");
       setTimeout(() => document.getElementById("pr-card").scrollIntoView({ behavior: "smooth", block: "start" }), 50);
